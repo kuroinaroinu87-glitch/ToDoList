@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Шаги — список задач</title>
+<meta name="description" content="Шаги — минималистичный список задач с прогрессом, подзадачами, анимированными обоями, светлой и тёмной темой. Бесплатно, данные хранятся в вашем браузере.">
+<meta name="keywords" content="список задач, to-do, планировщик, трекер задач, прогресс, Шаги">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Шаги — список задач">
+<meta property="og:description" content="Минималистичный список задач с прогрессом, анимированными обоями и тёмной темой.">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary">
+<meta name="claude:search" content="Минималистичный список задач: частичное выполнение и прогресс, анимированные обои (линии, точки, орбиты, туман), светлая и тёмная тема, 3D-орбита значков вокруг общего прогресса, регулируемая прозрачность панелей, выбор двух акцентных цветов и шрифта, стакан с водой, конфетти, экспорт и импорт данных. Данные хранятся в браузере.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#101014">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+@property --p{syntax:'<number>';inherits:true;initial-value:0}
+@property --a1{syntax:'<color>';inherits:true;initial-value:#f97316}
+@property --a2{syntax:'<color>';inherits:true;initial-value:#ef4444}
+@property --on{syntax:'<color>';inherits:true;initial-value:#fff}
+@property --o{syntax:'<number>';inherits:true;initial-value:.6}
+@property --fg-rgb{syntax:'<number>+';inherits:true;initial-value:255 255 255}
+@property --card-rgb{syntax:'<number>+';inherits:true;initial-value:16 16 20}
+:root{--a1:#f97316;--a2:#ef4444;--on:#fff;--o:.6;--fh:Inter,system-ui,sans-serif;--fb:Inter,system-ui,sans-serif;--grad:linear-gradient(110deg,var(--a1),var(--a2));box-sizing:border-box;--ease:cubic-bezier(.22,1,.36,1);transition:--a1 .7s var(--ease),--a2 .7s var(--ease),--on .7s,--o .3s linear}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+html,body{overflow-x:clip}
+body{margin:0;transition:--fg-rgb .7s var(--ease),--card-rgb .7s var(--ease);--mute:rgb(var(--fg-rgb)/.58);--line:rgb(var(--fg-rgb)/.13);--soft:rgb(var(--fg-rgb)/.06);--card:rgb(var(--card-rgb)/var(--o));color:rgb(var(--fg-rgb));font:16px/1.55 var(--fb);-webkit-font-smoothing:antialiased}
+body[data-theme=dark]{--fg-rgb:255 255 255;--card-rgb:16 16 20;--ring:#fffffff2}
+body[data-theme=light]{--fg-rgb:12 12 14;--card-rgb:255 255 255;--ring:#000000b0}
+h1,h2,h3,h4{font-family:var(--fh);letter-spacing:-.02em;margin:0;line-height:1.1}
+h1{font-size:clamp(2.7rem,8.5vw,6.2rem);font-weight:700}
+h2{font-size:clamp(1.9rem,4.6vw,3.1rem);font-weight:700}
+h4{font:600 .78rem var(--fb);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:16px 0 8px}
+.grad{background:linear-gradient(100deg,var(--a1),var(--a2),var(--a1)) 0 0/200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shift 7s ease-in-out infinite alternate}@keyframes shift{to{background-position:100% 0}}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button,.btn,summary{transition:scale .4s var(--ease),translate .4s var(--ease),box-shadow .35s,background .35s,border-color .35s,color .35s,opacity .35s}
+button:hover,.btn:hover{scale:1.04;box-shadow:0 0 0 1.5px var(--ring),0 0 24px rgb(var(--fg-rgb)/.25)}
+button:active,.btn:active{scale:.97}
+:focus-visible{outline:2px solid var(--ring);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 26px;border-radius:999px;font-weight:600;text-decoration:none;color:inherit;border:1px solid var(--line);background:var(--soft)}
+.btn.pri{background:var(--grad);color:var(--on);border-color:transparent;position:relative;overflow:hidden}.btn.pri::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgb(255 255 255/.35) 50%,transparent 70%);translate:-120% 0;transition:translate .8s var(--ease)}.btn.pri:hover::after{translate:120% 0}.wide{width:100%;margin-top:14px}
+.card{position:relative;background:var(--card);backdrop-filter:blur(calc(var(--o)*17px));border:1px solid var(--line);border-radius:24px}
+#wall{position:fixed;inset:0;width:100%;height:100%;z-index:-1;will-change:transform;transform:translateZ(0)}
+.nav{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:16px;height:calc(66px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 20px 0;backdrop-filter:blur(14px);background:linear-gradient(rgb(var(--card-rgb)/.55),transparent)}
+.brand{display:flex;align-items:center;gap:10px;font:700 1.1rem var(--fh);color:inherit;text-decoration:none}
+.brand i{width:14px;height:14px;border-radius:50%;background:var(--grad);animation:ping 2.6s ease-out infinite}@keyframes ping{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--a1) 60%,transparent)}to{box-shadow:0 0 0 12px transparent}}
+.links{display:flex;gap:26px}.links a{color:var(--mute);text-decoration:none;font-size:.92rem;font-weight:500;transition:color .2s}.links a:hover{color:rgb(var(--fg-rgb))}
+.menu{position:relative}
+#palBtn{width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-content:center;gap:5px;box-shadow:0 6px 20px #0005;padding:0}
+#palBtn i{display:block;width:20px;height:4px;border-radius:4px;background:var(--grad);transition:.3s}
+#palBtn[aria-expanded=true] i:nth-child(1){translate:0 9px;rotate:45deg}#palBtn[aria-expanded=true] i:nth-child(2){opacity:0}#palBtn[aria-expanded=true] i:nth-child(3){translate:0 -9px;rotate:-45deg}
+#palBox{position:absolute;right:0;top:58px;width:min(340px,90vw);max-height:calc(100vh - 100px);max-height:calc(100dvh - 100px);overflow:auto;padding:6px 18px 18px;background:rgb(var(--card-rgb)/calc(.3 + var(--o)*.7));opacity:0;scale:.94;translate:0 -10px;visibility:hidden;pointer-events:none;transition:opacity .35s,scale .45s var(--ease),translate .45s var(--ease),visibility 0s .45s}#palBox.open{opacity:1;scale:1;translate:0 0;visibility:visible;pointer-events:auto;transition-delay:0s}
+@keyframes pop{from{opacity:0;scale:.94;translate:0 -8px}}
+.sw{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}.sw button{aspect-ratio:1;border-radius:50%;background:var(--c);padding:0;border:1px solid var(--line)}.sw button[aria-pressed=true]{box-shadow:0 0 0 2px rgb(var(--card-rgb)),0 0 0 4px var(--c)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 15px;border-radius:999px;border:1px solid var(--line);background:var(--soft);font-size:.9rem;color:var(--mute)}
+.chip[aria-pressed=true]{background:var(--grad);color:var(--on);border-color:transparent}
+input[type=range]{width:100%;accent-color:var(--a1)}
+.hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;text-align:center;padding:120px 20px 60px}
+.hero>*{animation:up 1s cubic-bezier(.2,.8,.2,1) both}.hero>:nth-child(2){animation-delay:.1s}.hero>:nth-child(3){animation-delay:.2s}.hero>:nth-child(4){animation-delay:.3s}
+@keyframes up{from{opacity:0;translate:0 26px}}
+.hero p{max-width:540px;margin:0;color:var(--mute);font-size:1.15rem}
+.tag{padding:7px 16px;border-radius:999px;border:1px solid var(--line);background:var(--soft);font-size:.82rem;color:var(--mute);letter-spacing:.04em}
+.cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.hstat{color:var(--mute);font-size:.9rem}
+.sec,#tasks{max-width:1180px;margin:0 auto;padding:90px 20px;scroll-margin-top:60px}.narrow{max-width:760px}
+.head{text-align:center;margin-bottom:44px}.head p{color:var(--mute);margin:14px auto 0;max-width:520px}
+.app{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:20px;align-items:start}
+.main{padding:26px}.side{padding:26px;position:sticky;top:84px}
+input[type=text]{width:100%;margin-top:14px;padding:15px 18px;border-radius:16px;border:1px solid var(--line);background:var(--soft);color:inherit;font:inherit;transition:.25s}
+input[type=text]:focus{outline:0;border-color:var(--ring);box-shadow:0 0 0 4px rgb(var(--fg-rgb)/.1)}
+.builder{margin-top:14px;padding:18px;border-radius:18px;border:1px solid var(--line);background:var(--soft);display:grid;gap:14px}.fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .6s var(--ease)}.fold>div{overflow:hidden;min-height:0}.fold.open{grid-template-rows:1fr}.fold.open>div{overflow:visible;animation:clip .6s}@keyframes clip{from,to{overflow:hidden}}
+.amt{display:flex;align-items:center;justify-content:center;gap:18px}
+.amt button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--soft);font-size:1.4rem;padding:0}
+output,#did{font:700 2.4rem var(--fh);min-width:4ch;text-align:center}output.bump{animation:bump .3s}@keyframes bump{50%{scale:1.2}}
+.seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--soft);margin:22px 0 14px}
+.seg button{flex:1;padding:9px 4px;border-radius:999px;color:var(--mute);font-weight:600;font-size:.9rem}.seg button[aria-pressed=true]{background:rgb(var(--fg-rgb)/.13);color:rgb(var(--fg-rgb))}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li.task{--p:0;display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:18px;background:var(--soft);transition:--p 1s cubic-bezier(.2,.8,.2,1),translate .35s,opacity .35s,border-color .25s}
+li.task:hover{border-color:rgb(var(--fg-rgb)/.3)}
+li.new{animation:in .5s cubic-bezier(.2,.8,.2,1)}@keyframes in{from{opacity:0;translate:0 14px}}li.out{opacity:0;translate:60px 0}
+.chk{position:relative;flex:none;width:30px;height:30px;border-radius:50%;padding:0;display:grid;place-items:center;background:conic-gradient(var(--a1) calc(var(--p)*360deg),var(--line) 0)}
+.chk::before{content:"";width:24px;height:24px;border-radius:50%;background:rgb(var(--card-rgb))}.chk .ic{position:absolute;width:15px;stroke:var(--a1);stroke-width:3}.chk .ic path{stroke-dasharray:1 2;stroke-dashoffset:1.1;transition:stroke-dashoffset .5s var(--ease)}li.done .chk .ic path{stroke-dashoffset:0;transition-delay:.7s}
+.tb{flex:1;min-width:0}.ttl{overflow-wrap:anywhere;font-weight:600}
+.ttl span{background:linear-gradient(currentColor,currentColor) no-repeat 0 55%/calc(var(--p)*100%) 1.5px}
+.meta{font-size:.82rem;color:var(--mute);margin:2px 0 9px}
+.bar{height:4px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:calc(var(--p,0)*100%);background:var(--grad);border-radius:4px}
+.pc{font-weight:700;font-size:.9rem;min-width:3.2ch;text-align:right}
+li .ib{flex:none;width:36px;height:36px;border-radius:50%;padding:0;display:grid;place-items:center;color:var(--mute)}
+.ic{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+li.empty{justify-content:center;padding:36px;color:var(--mute);border-style:dashed}
+#clear{margin-top:14px;width:100%}
+.ring{position:relative;width:170px;margin:0 auto 22px}.ring svg{display:block;rotate:-90deg}.ring circle{fill:none;stroke:var(--line);stroke-width:5}
+.ring #arc{stroke:url(#rg);stroke-dasharray:100;stroke-dashoffset:100;stroke-linecap:round;transition:stroke-dashoffset 1.2s var(--ease)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:700 2.2rem var(--fh)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{padding:14px;border-radius:16px;background:var(--soft);border:1px solid var(--line)}
+.stat b{display:block;font:700 1.5rem var(--fh)}.stat span{font-size:.78rem;color:var(--mute)}
+.cr{display:grid;grid-template-rows:0fr;opacity:0;font-size:.88rem;transition:grid-template-rows .6s var(--ease),opacity .5s}.cr.on{grid-template-rows:1fr;opacity:1}.cr>.w{overflow:hidden;min-height:0}.tp{display:flex;justify-content:space-between;margin:12px 0 6px}.cr b{color:var(--mute)}.cr .bar i{transition:width 1s var(--ease)}.cr p{margin:12px 0 0;color:var(--mute);font-size:.9rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.feat{padding:28px;backdrop-filter:none}.feat:hover{transform:translateY(-6px);border-color:rgb(var(--fg-rgb)/.3)}.feat h3{font-size:1.2rem;margin:14px 0 8px}.feat p{margin:0;color:var(--mute)}
+.num{font:600 .85rem var(--fb);color:var(--mute);letter-spacing:.1em}
+.quote{text-align:center;max-width:900px}.quote blockquote{margin:0;font:700 clamp(1.8rem,5vw,3.4rem)/1.18 var(--fh);letter-spacing:-.02em}
+details{border-bottom:1px solid var(--line);padding:20px 4px}summary{cursor:pointer;font-weight:600;font-size:1.1rem;list-style:none;display:flex;justify-content:space-between;gap:20px}
+summary::-webkit-details-marker{display:none}:root{interpolate-size:allow-keywords}details::details-content{block-size:0;overflow:hidden;transition:block-size .45s var(--ease),content-visibility .45s allow-discrete}details[open]::details-content{block-size:auto}details[open] p{animation:up .6s var(--ease) both}summary::after{content:"+";font-size:1.5rem;line-height:1;transition:rotate .3s}details[open] summary::after{rotate:45deg}details p{color:var(--mute);margin:12px 0 0}
+.endcta{text-align:center}.endcta p{color:var(--mute);margin:14px auto 28px;max-width:480px}
+footer{max-width:1180px;margin:0 auto;padding:40px 20px calc(40px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px;border-top:1px solid var(--line);color:var(--mute);font-size:.9rem}
+footer a{color:inherit;text-decoration:none;margin-left:20px}footer a:hover{color:rgb(var(--fg-rgb))}
+.rv{opacity:0;translate:0 36px;scale:.985;transition:opacity 1s var(--ease) calc(var(--i,0)*90ms),translate 1s var(--ease) calc(var(--i,0)*90ms),scale 1s var(--ease) calc(var(--i,0)*90ms),transform .5s var(--ease),border-color .35s}.rv.in{opacity:1;translate:0 0;scale:1}
+dialog{background:rgb(var(--card-rgb)/calc(.35 + var(--o)*.65));-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:rgb(var(--fg-rgb));border:1px solid var(--line);border-radius:26px;width:min(390px,92vw);padding:28px;text-align:center}
+dialog[open]{animation:pop .4s cubic-bezier(.2,1.2,.4,1)}dialog[open]::backdrop{animation:fi .4s}dialog[open].closing{animation:out .24s var(--ease) forwards}dialog.closing::backdrop{animation:fo .24s forwards}@keyframes fi{from{opacity:0}}@keyframes fo{to{opacity:0}}@keyframes out{to{opacity:0;scale:.94;translate:0 10px}}.sp{position:fixed;top:0;left:0;right:0;height:3px;z-index:40;background:var(--grad);transform-origin:0 0;transform:scaleX(0)}dialog::backdrop{background:#000a;backdrop-filter:blur(6px)}
+#dTask{color:var(--mute);margin:6px 0 18px;overflow-wrap:anywhere}#did{width:6ch;background:transparent;border:0;color:inherit;padding:0}
+#ask .chips{justify-content:center;margin:14px 0 18px}.pv{position:relative;height:10px;border-radius:10px;background:var(--line);overflow:hidden}
+.pv i{position:absolute;left:0;top:0;bottom:0;transition:width .45s cubic-bezier(.2,.8,.2,1)}#dNew{background:var(--grad);opacity:.4}#dOld{background:var(--grad)}
+#dPlan{color:var(--mute);margin:12px 0 22px;font-size:.92rem}.row{display:flex;gap:10px}.row .btn{flex:1}
+@media(max-width:860px){.app{grid-template-columns:1fr}.side{position:static}.links{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.orb{position:relative;height:clamp(340px,62vw,460px);overflow:hidden}.orbit{position:absolute;inset:0}
+.trk{position:absolute;left:50%;top:50%;border:1.5px dashed var(--line);border-radius:50%;pointer-events:none}
+.core{position:absolute;left:50%;top:50%;width:132px;height:132px;margin:-66px 0 0 -66px;border-radius:50%;background:var(--grad);color:var(--on);display:grid;place-content:center;text-align:center;z-index:2;box-shadow:inset 0 -12px 26px rgb(0 0 0/.28),0 0 36px 4px color-mix(in srgb,var(--a1) 40%,transparent);animation:flo 3s ease-in-out infinite}
+.core::before{content:'';position:absolute;left:18px;right:18px;top:7px;height:42%;border-radius:50%;background:linear-gradient(rgb(255 255 255/.5),transparent)}
+.core b{font:800 2rem/1 var(--fh);position:relative}.core span{font-size:.7rem;letter-spacing:.09em;text-transform:uppercase;opacity:.85;position:relative}
+@keyframes flo{50%{translate:0 -14px}}
+.oi{position:absolute;left:0;top:0;width:76px;height:76px;margin:-38px 0 0 -38px;display:grid;place-content:center;border-radius:50%;background:rgb(var(--card-rgb)/calc(var(--o)*.9));border:1px solid var(--line);backdrop-filter:blur(12px);will-change:transform,opacity}
+.oi svg{width:42px;height:42px;filter:drop-shadow(0 3px 3px rgb(0 0 0/.22))}
+.oi .lb{position:absolute;top:calc(100% + 6px);left:50%;translate:-50% 4px;padding:3px 10px;border-radius:999px;font:600 .74rem var(--fb);white-space:nowrap;background:rgb(var(--card-rgb)/.95);border:1px solid var(--line);opacity:0;pointer-events:none;transition:opacity .25s,translate .3s var(--ease)}
+.oi:hover{opacity:1!important}.oi:hover .lb{opacity:1;translate:-50% 0}
+.glassw{display:grid;place-items:center}.lq{width:218px;max-width:100%;border-radius:18px;outline:0}.lq:focus-visible{outline:2px solid var(--ring);outline-offset:4px}
+.lq svg{display:block;width:100%;height:auto;touch-action:none;cursor:grab;user-select:none}.lq svg.drag{cursor:grabbing}
+.gback{fill:rgb(var(--fg-rgb)/.05)}.gline{fill:none;stroke:rgb(var(--fg-rgb)/.3)}.gbody{fill:#0ea5e9}.gsurf{fill:#7dd3fc}.glip{fill:none;stroke:rgb(255 255 255/.65)}
+.gbub{fill:rgb(255 255 255/.25);stroke:rgb(255 255 255/.7)}.gtick{stroke:rgb(var(--fg-rgb)/.3)}.gtxt{fill:var(--mute);font:500 10px var(--fb);font-variant-numeric:tabular-nums}.grefl{stroke:rgb(255 255 255/.4)}
+@media(max-width:560px){.oi{width:60px;height:60px;margin:-30px 0 0 -30px}.oi svg{width:34px;height:34px}.core{width:104px;height:104px;margin:-52px 0 0 -52px}.core b{font-size:1.6rem}}
+/* ===== адаптивность: телефоны, планшеты, широкие экраны ===== */
+.nav{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+li.task>input{grid-column:1/-1}
+@media(hover:none){button:hover,.btn:hover{scale:1;box-shadow:none}.feat:hover{transform:none}.btn.pri:hover::after{translate:-120% 0}}
+@media(pointer:coarse){.chip{min-height:40px;display:inline-flex;align-items:center}.sw button{min-width:28px}}
+@media(min-width:1280px){.sec,#tasks{max-width:1240px}.app{gap:28px}.main{padding:32px}.side{padding:30px}}
+@media(min-width:561px) and (max-width:860px){.stats{grid-template-columns:repeat(4,1fr)}.sec,#tasks{padding:70px 24px}.ring{width:150px}}
+@media(max-height:480px) and (orientation:landscape){.hero{min-height:auto;padding:84px 20px 40px}}
+@media(max-width:560px){
+  .nav{padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+  #palBox{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 58px);width:auto;max-height:calc(100dvh - 90px - env(safe-area-inset-top,0px))}
+  .sw{gap:6px}
+  .hero{padding:96px 18px 48px;gap:18px}
+  h1{font-size:clamp(2.2rem,11.5vw,3rem)}
+  h2{font-size:clamp(1.6rem,7.6vw,2.1rem)}
+  .hero p{font-size:1.02rem}
+  .cta{width:100%;flex-direction:column}.cta .btn,.endcta .btn{width:100%}
+  .sec,#tasks{padding:52px 14px;scroll-margin-top:56px}
+  .head{margin-bottom:26px}
+  .card{backdrop-filter:blur(calc(var(--o)*10px))}
+  .main,.side{padding:18px 14px;border-radius:22px}
+  .builder{padding:14px}.amt{gap:14px}
+  output,#did{font-size:2rem}
+  .seg{margin:18px 0 12px}.seg button{font-size:.78rem;line-height:1.2;padding:8px 2px}
+  li.task{display:grid;grid-template-columns:30px minmax(0,1fr) auto auto;column-gap:12px;row-gap:0;align-items:center;padding:12px}
+  li.task>.chk{grid-column:1;grid-row:1/3;align-self:start;margin-top:2px}
+  li.task>.tb{grid-column:2/5;grid-row:1}
+  li.task>.pc{grid-column:2;grid-row:2;text-align:left;font-size:.85rem;color:var(--mute)}
+  li.task>.ib:nth-child(4){grid-column:3;grid-row:2}
+  li.task>.ib:nth-child(5){grid-column:4;grid-row:2}
+  li .ib{width:42px;height:36px;border-radius:12px}
+  li.task.empty{display:flex;padding:28px 14px}
+  .meta{margin-bottom:8px}
+  .ring{width:140px;margin-bottom:18px}.ring b{font-size:1.9rem}
+  .stat{padding:12px}.stat b{font-size:1.3rem}
+  .orb{height:clamp(320px,92vw,400px)}
+  .oi{backdrop-filter:none}
+  .feat{padding:22px}
+  details{padding:16px 2px}summary{font-size:1rem}
+  .quote blockquote{font-size:clamp(1.5rem,7vw,2rem)}
+  footer{flex-direction:column;gap:14px;font-size:.85rem}footer a{margin:0 16px 0 0}
+  dialog#ask{width:100%;max-width:100%;margin:auto 0 0;border-radius:26px 26px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px))}
+  #ask::before{content:'';display:block;width:40px;height:4px;border-radius:4px;background:var(--line);margin:-8px auto 16px}
+  dialog#ask[open]{animation:sheet .45s var(--ease)}
+  dialog#ask[open].closing{animation:sheetout .24s var(--ease) forwards}
+}
+@keyframes sheet{from{translate:0 100%}}@keyframes sheetout{to{translate:0 100%}}
+/* линии фона не просвечивают сквозь кнопки, плашки и текст */
+.btn:not(.pri),.tag,.chip,.seg,.amt button,li .ib,#clear{background-color:rgb(var(--card-rgb)/var(--o));-webkit-backdrop-filter:blur(calc(var(--o)*14px));backdrop-filter:blur(calc(var(--o)*14px))}
+.chip[aria-pressed=true]{background:var(--grad)}
+.seg button[aria-pressed=true]{background:rgb(var(--fg-rgb)/.16)}
+.btn.pri,#palBtn{-webkit-backdrop-filter:none;backdrop-filter:none}
+.hero p,.hstat,.head p,.endcta p,.tag,footer{text-shadow:0 0 6px rgb(var(--card-rgb)/calc(var(--o)*1)),0 0 14px rgb(var(--card-rgb)/calc(var(--o)*.9)),0 0 26px rgb(var(--card-rgb)/calc(var(--o)*.8))}
+.hero p,.hstat,.head p,.endcta p{display:inline-block;padding:2px 10px;border-radius:14px;background:rgb(var(--card-rgb)/calc(var(--o)*.6));-webkit-backdrop-filter:blur(calc(var(--o)*6px));backdrop-filter:blur(calc(var(--o)*6px))}
+.hero p{display:block;width:fit-content;max-width:540px}
+.head p{display:block;width:fit-content;max-width:520px}
+.endcta p{display:block;width:fit-content;max-width:480px}
+.hstat{display:block}
+
+/* ===== данные: экспорт и импорт ===== */
+html{color-scheme:dark}html[data-cs=light]{color-scheme:light}
+#dataDlg{width:min(460px,92vw)}#dataDlg p{color:var(--mute);margin:8px 0 14px;font-size:.92rem}
+#dataText{width:100%;min-height:150px;resize:vertical;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--soft);color:inherit;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;text-align:left}
+.drow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}.drow .btn{padding:10px 18px;font-size:.92rem}
+#dataMsg{min-height:1.4em;margin:12px 0 0!important}
+.dbtns{display:flex;gap:8px;flex-wrap:wrap}.dbtns .btn{padding:9px 16px;font-size:.88rem}
+/* меню настроек: матовое, в цвет фона, едва прозрачное */
+#palBox{background:linear-gradient(160deg,rgb(var(--fg-rgb)/.11),rgb(var(--fg-rgb)/.05)),rgb(var(--card-rgb)/calc(.5 + var(--o)*.48));-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border:1px solid rgb(var(--fg-rgb)/.2);box-shadow:0 24px 60px #0008}
+
+/* ===== эффекты: подсветка под курсором и бегущая кромка (идеи Aceternity Card Hover Effect / Animata Border Trail) ===== */
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(280px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--a1) 18%,transparent),transparent 65%)}
+.card:hover::after{opacity:1}
+.main::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;pointer-events:none;background:conic-gradient(from var(--ang),transparent 0 72%,var(--a1) 86%,var(--a2) 94%,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;animation:trail 7s linear infinite}
+@keyframes trail{to{--ang:360deg}}
+@media (prefers-reduced-motion:reduce){.main::before{animation:none;opacity:.6}}
+
+/* ===== ещё анимации (React Bits / Aceternity / Magic UI / Animata) ===== */
+.hero h1{animation:blurIn 1.3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes blurIn{from{opacity:0;filter:blur(16px);scale:.94}}
+.tag{position:relative}
+.side::before,.tag::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;pointer-events:none;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+.side::before{background:conic-gradient(from var(--ang),transparent 0 76%,var(--a2) 90%,var(--a1) 96%,transparent);animation:trail 9s linear infinite reverse}
+.tag::before{padding:1px;background:conic-gradient(from var(--ang),transparent 0 60%,var(--a1) 85%,transparent);animation:trail 4.5s linear infinite}
+li.task:hover{translate:4px 0}
+.feat:hover{transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-6px)}
+.spark{position:fixed;width:2px;height:10px;margin:-5px 0 0 -1px;border-radius:2px;background:var(--grad);pointer-events:none;z-index:99}
+@media (prefers-reduced-motion:reduce){.side::before,.tag::before,.hero h1{animation:none}}
+
+/* ===== ещё больше анимаций ===== */
+.btn.pri{background-size:200% 100%;animation:shift 4s ease-in-out infinite alternate}
+.chip,.btn,.seg button,.amt button{position:relative;overflow:hidden}
+.rip{position:absolute;border-radius:50%;background:rgb(var(--fg-rgb)/.28);pointer-events:none;scale:0;animation:rip .65s ease-out forwards}
+@keyframes rip{to{scale:1;opacity:0}}
+.links a{position:relative}
+.links a::after{content:"";position:absolute;left:0;bottom:-5px;width:100%;height:2px;border-radius:2px;background:var(--grad);scale:0 1;transform-origin:left;transition:scale .4s var(--ease)}
+.links a:hover::after{scale:1 1}
+#core{animation:breathe 5s ease-in-out infinite}
+@keyframes breathe{50%{scale:1.05}}
+.oi{animation:glowp 3.5s ease-in-out infinite}
+@keyframes glowp{50%{box-shadow:0 0 24px color-mix(in srgb,var(--a1) 45%,transparent)}}
+details[open] p{animation:in .45s var(--ease)}
+@media (prefers-reduced-motion:reduce){.btn.pri,#core,.oi{animation:none}}
+
+/* ===== жидкое стекло ===== */
+body[data-glass=glass]{--gl-hi:rgb(255 255 255/.55);--gl-sheen:radial-gradient(130% 90% at 0% 0%,rgb(255 255 255/.22),transparent 52%),linear-gradient(135deg,rgb(255 255 255/.10),rgb(255 255 255/.02) 45%,rgb(255 255 255/.07))}
+body[data-glass=glass][data-theme=light]{--gl-hi:rgb(255 255 255/.95)}
+body[data-glass=glass] .card,body[data-glass=glass] .oi{background:var(--gl-sheen),rgb(var(--card-rgb)/calc(var(--o)*.32));-webkit-backdrop-filter:blur(calc(var(--o)*18px)) saturate(1.9) brightness(1.06);backdrop-filter:blur(calc(var(--o)*18px)) saturate(1.9) brightness(1.06);border:1px solid rgb(255 255 255/.26);box-shadow:inset 0 1px 0 var(--gl-hi),inset 0 -1px 0 rgb(255 255 255/.10),inset 0 0 28px rgb(255 255 255/.05),0 12px 34px rgb(0 0 0/.22)}
+body[data-glass=glass][data-theme=light] .card,body[data-glass=glass][data-theme=light] .oi{border-color:rgb(255 255 255/.7);box-shadow:inset 0 1px 0 var(--gl-hi),inset 0 -1px 0 rgb(0 0 0/.05),0 12px 34px rgb(0 0 0/.12)}
+body[data-glass=glass] dialog{background:var(--gl-sheen),rgb(var(--card-rgb)/calc(.3 + var(--o)*.3));-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);border-color:rgb(255 255 255/.28);box-shadow:inset 0 1px 0 var(--gl-hi),0 20px 60px rgb(0 0 0/.35)}
+body[data-glass=glass] #palBox{background:var(--gl-sheen),rgb(var(--card-rgb)/calc(.45 + var(--o)*.37));-webkit-backdrop-filter:blur(30px) saturate(1.9);backdrop-filter:blur(30px) saturate(1.9);border-color:rgb(255 255 255/.3);box-shadow:inset 0 1px 0 var(--gl-hi),0 24px 60px rgb(0 0 0/.35)}
+body[data-glass=glass] :is(.btn:not(.pri),.tag,.chip,.seg,.amt button,li .ib,#clear){background-color:rgb(var(--card-rgb)/calc(var(--o)*.3));-webkit-backdrop-filter:blur(calc(var(--o)*14px)) saturate(1.8);backdrop-filter:blur(calc(var(--o)*14px)) saturate(1.8);border-color:rgb(255 255 255/.24);box-shadow:inset 0 1px 0 rgb(255 255 255/.45),inset 0 -1px 0 rgb(255 255 255/.08),0 4px 14px rgb(0 0 0/.14)}
+body[data-glass=glass][data-theme=light] :is(.btn:not(.pri),.tag,.chip,.seg,.amt button,li .ib,#clear){box-shadow:inset 0 1px 0 rgb(255 255 255/.95),0 4px 14px rgb(0 0 0/.08)}
+body[data-glass=glass] :is(.btn:not(.pri),.tag,.chip,.seg,.amt button,li .ib,#clear):hover{box-shadow:0 0 0 1.5px var(--ring),inset 0 1px 0 rgb(255 255 255/.55),0 4px 14px rgb(0 0 0/.14)}
+body[data-glass=glass] .hero p,body[data-glass=glass] .hstat,body[data-glass=glass] .head p,body[data-glass=glass] .endcta p{background:rgb(var(--card-rgb)/calc(var(--o)*.3));-webkit-backdrop-filter:blur(10px) saturate(1.6);backdrop-filter:blur(10px) saturate(1.6)}
+
+/* скользящая таблетка в фильтрах */
+.seg{position:relative}
+.seg>.pill{position:absolute;left:0;top:4px;bottom:4px;width:0;border-radius:999px;background:rgb(var(--fg-rgb)/.17);box-shadow:inset 0 0 0 1px rgb(var(--fg-rgb)/.1);pointer-events:none;z-index:0;transition:translate .5s var(--ease),width .5s var(--ease)}
+.seg button{z-index:1}
+#seg button[aria-pressed=true]{background:none}
+/* свайп влево для удаления (телефон) */
+li.task{touch-action:pan-y}
+li.task.sw{background-image:linear-gradient(270deg,rgb(239 68 68/calc(var(--sw,0)*.5)),transparent 75%)}
+/* праздник: всё выполнено */
+body.party .main,body.party .side{box-shadow:0 0 46px -8px color-mix(in srgb,var(--a1) 60%,transparent)}
+body.party .main::before,body.party .side::before{filter:drop-shadow(0 0 7px var(--a1))}
+body.party .ring #arc{filter:drop-shadow(0 0 6px var(--a1))}
+.main,.side{transition:box-shadow .8s var(--ease)}
+@media(prefers-reduced-motion:no-preference){body.party .main::before,body.party .side::before{animation-duration:1.15s}}
+
+/* отмена удаления */
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));translate:-50% 30px;opacity:0;pointer-events:none;z-index:80;display:flex;align-items:center;gap:14px;padding:10px 12px 10px 18px;border-radius:999px;background:rgb(var(--card-rgb)/.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--line);box-shadow:0 10px 30px #0004;font-weight:500;transition:opacity .3s,translate .4s var(--ease)}
+#toast.on{opacity:1;translate:-50% 0;pointer-events:auto}
+#toast button{padding:7px 14px;border-radius:999px;background:var(--grad);color:var(--on);font-weight:600}
+/* перетаскивание */
+li.task{position:relative}
+.grip{position:absolute;left:7px;top:50%;translate:0 -50%;width:14px;height:34px;border-radius:6px;cursor:grab;touch-action:none;opacity:.5;background:radial-gradient(circle,currentColor 1.4px,transparent 1.8px) center/7px 9px;transition:opacity .25s}
+li.task:hover .grip,.grip:focus-visible{opacity:.9}
+#list:not(.sortable) .grip{display:none}
+#list.sortable li.task{padding-left:30px}
+li.task.drag{z-index:5;scale:1.02;cursor:grabbing;background-color:rgb(var(--card-rgb)/.94);box-shadow:0 14px 34px rgb(0 0 0/.3)}
+body.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}body.dragging *{cursor:grabbing!important}
+/* серия дней */
+.streak{margin-top:4px}
+.sh{display:flex;align-items:baseline;gap:8px}.sh b{font:700 2rem var(--fh)}.sh span{color:var(--mute)}
+.sgrid{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;margin-top:10px}
+.sgrid i{aspect-ratio:1;border-radius:4px;background:var(--soft)}.sgrid i.on{background:var(--grad)}.sgrid i.today{outline:1.5px solid var(--ring);outline-offset:1px}
+/* повтор каждый день */
+.rep{display:flex;align-items:center;gap:10px;margin:14px 0 0;color:var(--mute);font-size:.92rem;cursor:pointer}
+.rep input{width:18px;height:18px;margin:0;padding:0;flex:none;accent-color:var(--a1);appearance:auto}
+.btn.repbtn{padding:8px 14px;font-size:.8rem;white-space:nowrap}
+li.task{flex-wrap:wrap}
+li.task>.det{flex:0 0 100%;grid-column:1/-1}
+.det{display:grid;gap:10px;padding-top:12px;margin-top:4px;border-top:1px dashed var(--line);cursor:default}
+.det .r{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--mute);font-size:.88rem}
+.det input:not([type=checkbox]),.det textarea{font:inherit;color:inherit;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:0}
+.det textarea{width:100%;min-height:60px;resize:vertical}.det .subadd{width:100%}
+.det .sub{display:flex;align-items:center;gap:8px;cursor:pointer}.det .sub input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--a1);appearance:auto}
+.det .sub.d span{text-decoration:line-through;opacity:.55}.det .sub button{margin-left:auto;padding:2px 8px;opacity:.6}.det .sub svg{width:14px;height:14px}
+li.task.late{border-color:rgb(239 68 68/.65)}li.task.soon{border-color:color-mix(in srgb,var(--a1) 65%,transparent)}
+.ttl{cursor:pointer}
+.srch{margin:0 0 12px}.srch input{width:100%;font:inherit;color:inherit;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:10px 16px;margin:0}.srch .chips{margin-top:8px}
+.tpl h4{margin:18px 0 8px}
+.hgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;height:84px;align-items:end;margin:8px 0}
+.hc{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%}
+.hc i{display:block;width:100%;border-radius:5px;background:var(--grad);min-height:4px}.hc em{font:normal .65rem var(--fb);color:var(--mute)}
+.hist>span,.focus>span{color:var(--mute);font-size:.88rem}
+.focus b{display:block;font:700 2.2rem var(--fh);margin:4px 0}.focus .row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.focus .btn{padding:8px 14px;font-size:.85rem}
+.tm{display:flex;align-items:center;gap:10px;margin-top:8px}.tmt{font:700 1.15rem var(--fh);font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body data-theme="dark" id="top">
+<canvas id="wall" aria-hidden="true"></canvas>
+<div class="sp" id="sp"></div>
+<nav class="nav">
+  <a class="brand" href="#top"><i></i>Шаги</a>
+  <div class="links"><a href="#tasks">Задачи</a><a href="#features">Возможности</a><a href="#how">Как это работает</a><a href="#faq">Вопросы</a></div>
+  <div class="menu"><button id="palBtn" aria-label="Оформление" aria-expanded="false"><i></i><i></i><i></i></button>
+    <div id="palBox" class="card">
+      <h4>Тема</h4><div class="chips" id="themes"></div>
+      <h4>Прозрачность панелей</h4><input type="range" id="tr" min="0" max="100" aria-label="Прозрачность панелей">
+      <h4>Материал панелей</h4><div class="chips" id="mats"></div>
+      <h4>Готовые пары цветов</h4><div class="chips" id="pairs"></div>
+      <h4>Первый цвет</h4><div class="sw" id="sw1"></div>
+      <h4>Второй цвет</h4><div class="sw" id="sw2"></div>
+      <h4>Обои</h4><div class="chips" id="walls"></div>
+      <h4>Шрифт</h4><div class="chips" id="fonts"></div>
+      <h4>Данные</h4><div class="dbtns"><button type="button" class="btn" id="dExp">Экспорт</button><button type="button" class="btn" id="dImp">Импорт</button></div>
+    </div></div>
+</nav>
+<header class="hero" id="hero">
+  <span class="tag">Личный трекер задач</span>
+  <h1>Маленькие шаги.<br><span class="grad">Большие результаты.</span></h1>
+  <p>Записывайте дела, отмечайте прогресс по частям и смотрите, как день складывается в результат.</p>
+  <div class="cta"><a class="btn pri" href="#tasks">Открыть список</a><a class="btn" href="#features">Возможности</a></div>
+  <div class="hstat" id="hStat"></div>
+</header>
+<main id="tasks">
+  <div class="head rv"><h2>Ваши задачи</h2><p>Добавляйте дела с количеством и отмечайте ровно столько, сколько успели.</p></div>
+  <div class="app">
+    <section class="card main rv">
+      <form id="form">
+        <div class="chips" id="cats"></div>
+        <input type="text" id="text" placeholder="Что нужно сделать?" aria-label="Новая задача" maxlength="160" autocomplete="off" enterkeyhint="done" autocapitalize="sentences">
+        <div class="fold" id="bw"><div><div class="builder" id="builder">
+          <div class="chips" id="kinds"></div>
+          <div class="amt"><button type="button" data-step="-1" aria-label="Меньше">−</button><output id="value"></output><button type="button" data-step="1" aria-label="Больше">+</button></div>
+          <div id="glassw" class="glassw" hidden></div>
+          <input type="range" id="range" aria-label="Количество">
+          <div class="chips" id="units"></div>
+        </div></div></div>
+        <label class="rep"><input type="checkbox" id="repNew"> Повторять каждый день</label>
+        <button type="submit" class="btn pri wide">Добавить задачу</button>
+      </form>
+      <div class="tpl"><h4>Шаблоны</h4><div class="chips" id="tpls"></div></div>
+      <div class="srch"><input type="search" id="q" placeholder="Поиск по задачам и #тегам" aria-label="Поиск"><div class="chips" id="tags"></div></div>
+      <div class="seg" id="seg"></div>
+      <ul id="list"></ul>
+      <div class="fold" id="cw"><div><button id="clear" class="btn">Удалить выполненные</button></div></div>
+    </section>
+    <aside class="card side rv" style="--i:1">
+      <div class="ring"><svg viewBox="0 0 64 64"><defs><linearGradient id="rg"><stop offset="0" stop-color="var(--a1)"/><stop offset="1" stop-color="var(--a2)"/></linearGradient></defs><circle cx="32" cy="32" r="28"/><circle id="arc" cx="32" cy="32" r="28" pathLength="100"/></svg><b id="pct">0%</b></div>
+      <div class="stats"><div class="stat"><b id="sTotal">0</b><span>Всего задач</span></div><div class="stat"><b id="sDone">0</b><span>Выполнено</span></div><div class="stat"><b id="sActive">0</b><span>В процессе</span></div><div class="stat"><b id="sWater">—</b><span>Выпито воды</span></div></div>
+      <h4>По категориям</h4><div id="catBars"></div><div class="cr on" id="catEmpty"><div class="w"><p>Появится, когда вы добавите задачи.</p></div></div>
+    </aside>
+  </div>
+</main>
+<section id="orbit-sec" class="sec"><div class="head rv"><h2>Всё вокруг <span class="grad">вашего дня</span></h2><p>Вода, спорт, чтение, цели и время вращаются вокруг вашего общего прогресса.</p></div>
+  <div class="card orb rv" id="orb" role="img" aria-label="Объёмные значки вращаются вокруг общего прогресса">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+      <linearGradient id="og1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--a1)"/><stop offset="1" style="stop-color:var(--a2)"/></linearGradient>
+      <linearGradient id="og2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--a2)"/><stop offset="1" style="stop-color:var(--a1)"/></linearGradient>
+      <linearGradient id="ogs" x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+    </defs></svg>
+    <div class="orbit" id="orbit"><div class="trk" id="trk"></div><div class="core" id="core"><b id="oPct">0%</b><span>готово</span></div></div>
+  </div></section>
+<section id="features" class="sec"><div class="head rv"><h2>Всё необходимое.<br>Ничего лишнего.</h2><p>Спокойный интерфейс без отвлекающих деталей, в котором важна только ваша работа.</p></div><div class="grid" id="feat"></div></section>
+<section id="how" class="sec"><div class="head rv"><h2>Как это работает</h2><p>Три простых шага от идеи до результата.</p></div><div class="grid" id="steps"></div></section>
+<section class="sec quote rv"><blockquote>Один шаг сегодня лучше идеального плана на завтра.</blockquote></section>
+<section id="faq" class="sec narrow"><div class="head rv"><h2>Вопросы и ответы</h2></div><div id="faqList" class="rv"></div></section>
+<section class="sec endcta rv"><h2>Начните с одного дела.</h2><p>Добавьте первую задачу и отметьте хотя бы часть. Остальное сложится само.</p><a class="btn pri" href="#tasks">К списку задач</a></section>
+<footer><span>Шаги — личный трекер задач. Данные хранятся только в вашем браузере.</span><span><a href="#tasks">Задачи</a><a href="#features">Возможности</a><a href="#faq">Вопросы</a><a href="#top">Наверх</a></span></footer>
+<dialog id="dataDlg">
+  <h3 id="dataTitle"></h3><p id="dataNote"></p>
+  <textarea id="dataText" spellcheck="false" aria-label="Данные в формате JSON"></textarea>
+  <input type="file" id="dataFile" accept=".json,application/json,text/plain" hidden>
+  <div class="drow" id="dataRow"></div>
+  <p id="dataMsg" aria-live="polite"></p>
+</dialog>
+<dialog id="ask">
+  <h3 id="askTitle"></h3><p id="dTask"></p>
+  <div class="amt"><button type="button" id="less" aria-label="Меньше">−</button><input type="number" id="did" min="0" step="any" aria-label="Сколько сделано"><button type="button" id="more" aria-label="Больше">+</button></div>
+  <div class="chips" id="didUnits"></div>
+  <div class="pv"><i id="dNew"></i><i id="dOld"></i></div><p id="dPlan"></p>
+  <div class="row"><button type="button" class="btn" id="cancel">Отмена</button><button type="button" class="btn pri" id="ok">Сохранить</button></div>
+</dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script>
+const $ = id => document.getElementById(id), all = q => document.querySelectorAll(q);
+const read = (k, f) => { try { return JSON.parse(localStorage.getItem(k)) || f; } catch { return f; } };
+const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const make = (tag, props) => Object.assign(document.createElement(tag), props);
+const clamp = v => Math.max(0, Math.min(1, v));
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const IC = d => `<svg class="ic" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+const PEN = IC('M4 20h4L19 9l-4-4L4 16z'), XX = IC('M6 6l12 12M18 6L6 18'), OK = '<svg class="ic" viewBox="0 0 24 24"><path pathLength="1" d="M5 12l5 5 9-10"/></svg>';
+let tasks = read('todo-tasks', []), filter = 'all', freshId = null;
+const shown = new WeakMap(), tw = new WeakMap(); let rendered = false;
+function tween(el, to, fmt = v => Math.round(v)) {
+  const prev = tw.get(el), from = prev ? prev.v : 0, t0 = performance.now(), D = calm ? 1 : 1000, st = { v: from, id: 0 };
+  if (prev) cancelAnimationFrame(prev.id); tw.set(el, st);
+  const step = now => { const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3); st.v = from + (to - from) * e; el.textContent = fmt(st.v); if (k < 1) st.id = requestAnimationFrame(step); };
+  step(t0);
+}
+function burst(el) {
+  if (calm || !el) return;
+  const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  for (let i = 0; i < 14; i++) {
+    const d = make('i'), a = Math.PI * 2 * i / 14 + Math.random() * .4, dist = 40 + Math.random() * 50;
+    d.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:7px;height:7px;margin:-3.5px;border-radius:50%;pointer-events:none;z-index:60;background:${i % 2 ? look.c1 : look.c2}`;
+    document.body.append(d);
+    d.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${Math.cos(a) * dist}px,${Math.sin(a) * dist}px) scale(.2)`, opacity: 0 }], { duration: 800 + Math.random() * 300, easing: 'cubic-bezier(.16,1,.3,1)' }).onfinish = () => d.remove();
+  }
+}
+const PLAN = /: ([\d.]+) (\S+)$/, KK = { 'мл': 1, 'л': 1000, 'стаканов': 250 };
+const CATS = {
+  water: { name:'Вода', title:'Выпить воды', match:/(?<![а-яё])(вод(а|у|ы|е|ой)?(?![а-яё])|пить(?![а-яё])|попить|выпи(ть|й)|напит)/i, units:{ 'мл':[250,50,3000,50], 'стаканов':[2,1,12,1], 'л':[1.5,.25,4,.25] } },
+  sport: { name:'Спорт', title:'Отжимания', match:/(?<![а-яё])(отжим|присед|пресс(?![а-яё])|планк(а|у|и)?(?![а-яё])|подтяг|тренир|тренаж|трениров|спорт|зарядк)/i, kinds:['Отжимания','Приседания','Пресс','Планка','Подтягивания'], units:{ 'раз':[20,1,200,1], 'подходов':[3,1,10,1], 'сек':[60,10,300,10] } },
+  walk: { name:'Прогулка', title:'Прогулка', match:/(?<![а-яё])(гуля|прогул|ходьб|побегат|пробеж|бег(ать|ом|у|а)?(?![а-яё]))/i, units:{ 'мин':[30,5,180,5], 'шагов':[5000,500,30000,500], 'км':[3,.5,30,.5], 'м':[500,100,5000,100] } },
+  read: { name:'Чтение', title:'Почитать', match:/(?<![а-яё])((по|про|пере)?чит(ать|ай|аю|ать)|книг|страниц)/i, units:{ 'страниц':[20,5,200,5], 'мин':[30,5,180,5] } },
+  own: { name:'Своё', title:'' }
+};
+const DONE = {
+  water: { q:'Сколько выпито?', units:{ 'стаканов':[1,1], 'мл':[300,50] } },
+  sport: { q:'Сколько сделано?', units:{ 'раз':[20,1], 'подходов':[3,1], 'сек':[60,10] } },
+  walk: { q:'Сколько пройдено?', units:{ 'мин':[30,5], 'шагов':[5000,500], 'км':[2,.5], 'м':[500,100] } },
+  read: { q:'Сколько прочитано?', units:{ 'страниц':[20,5], 'мин':[30,5] } },
+  own: { q:'Сколько сделано?', units:{ 'раз':[1,1], 'мин':[15,5] } }
+};
+const catOf = text => Object.keys(CATS).find(k => CATS[k].match?.test(text)) || 'own';
+const fracOf = (task, unit, amount) => { const p = task.text.match(PLAN); return !p ? 1 : unit === p[2] ? amount / p[1] : KK[unit] && KK[p[2]] ? amount * KK[unit] / (p[1] * KK[p[2]]) : 1; };
+const save = () => { write('todo-tasks', tasks); render(); };
+const progOf = t => t.done ? 1 : Math.min(t.got || 0, 1);
+const fmtKg = n => String(Math.round(n * 10) / 10).replace('.', ',');
+const goalProgOf = g => g && g.start != null && g.target != null && g.start !== g.target && g.cur != null ? clamp((g.start - g.cur) / (g.start - g.target)) : 0;
+const goalMeta = t => {
+  const g = t.goal || {}, parts = ['Цель'];
+  if (t.due) parts.push(t.done ? 'выполнена' : Date.now() > t.due ? 'срок вышел' : `осталось ${Math.ceil((t.due - Date.now()) / 864e5)} дн.`);
+  if (g.start != null && g.target != null) parts.push(`${fmtKg(g.start)} → ${fmtKg(g.target)} кг` + (g.cur != null && g.cur !== g.start ? `, сейчас ${fmtKg(g.cur)}` : ''));
+  return parts.join(' · ');
+};
+
+// ---------- удаление с отменой ----------
+const toastEl = make('div', { id: 'toast', role: 'status' }); document.body.append(toastEl);
+let toastT, undoFn = null;
+function toast(text, undo) {
+  clearTimeout(toastT); undoFn = undo;
+  toastEl.replaceChildren(make('span', { textContent: text }));
+  if (undo) toastEl.append(make('button', { type: 'button', textContent: 'Отменить', onclick: () => { const f = undoFn; undoFn = null; toastEl.classList.remove('on'); if (f) f(); } }));
+  toastEl.classList.add('on'); toastT = setTimeout(() => toastEl.classList.remove('on'), 6000);
+}
+function dropTasks(list) {
+  const gone = list.map(t => ({ t, i: tasks.indexOf(t) })).filter(x => x.i >= 0).sort((a, b) => a.i - b.i);
+  if (!gone.length) return;
+  tasks = tasks.filter(t => !list.includes(t)); save();
+  toast(gone.length > 1 ? `Удалено задач: ${gone.length}` : 'Задача удалена', () => { gone.forEach(({ t, i }) => tasks.splice(Math.min(i, tasks.length), 0, t)); save(); });
+}
+
+// ---------- поиск, повторы, сроки, подробности, шаблоны ----------
+const dayKey = d => { const x = new Date(d); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+let q = ''; const openIds = new Set(), hist = read('todo-hist', {}); let tpls = read('todo-tpl', {});
+const REPS = [['', 'не повторять'], ['d', 'каждый день'], ['w', 'по будням'], ['e', 'по выходным'], ['k', 'раз в неделю']];
+const repOf = t => !t.rep ? '' : !t.rd ? 'd' : t.rd.length === 5 ? 'w' : t.rd.length === 2 ? 'e' : 'k';
+const setRep = (t, c) => { delete t.rep; delete t.rd; if (c) { t.rep = true; if (c === 'w') t.rd = [1, 2, 3, 4, 5]; if (c === 'e') t.rd = [0, 6]; if (c === 'k') t.rd = [new Date(t.id).getDay()]; } };
+const repName = t => REPS.find(r => r[0] === repOf(t))[1];
+const dueState = t => !t.dl || t.done ? 0 : t.dl < dayKey(new Date()) ? 2 : t.dl === dayKey(new Date()) ? 1 : 0;
+const tagsOf = t => (t.text.match(/#[\p{L}\d_]+/gu) || []).map(x => x.toLowerCase());
+const matchQ = t => { if (!q) return true; const k = q.toLowerCase(); return t.text.toLowerCase().includes(k) || (t.note || '').toLowerCase().includes(k) || (t.sub || []).some(x => x.t.toLowerCase().includes(k)); };
+const syncSubs = t => { const n = t.sub.length, d = t.sub.filter(x => x.d).length; t.done = n > 0 && d === n; t.got = n ? d / n : 0; };
+function detPanel(li, task) {
+  const d = make('div', { className: 'det' }), r = make('div', { className: 'r' });
+  const dl = make('input', { type: 'date', value: task.dl || '', ariaLabel: 'Срок' });
+  dl.onchange = () => { if (dl.value) task.dl = dl.value; else delete task.dl; save(); };
+  r.append(make('span', { textContent: 'Срок' }), dl);
+  if (task.dl) r.append(make('button', { type: 'button', className: 'btn repbtn', textContent: 'Сбросить', onclick: () => { delete task.dl; save(); } }));
+  const note = make('textarea', { placeholder: 'Заметка', value: task.note || '', maxLength: 1000, ariaLabel: 'Заметка' });
+  note.oninput = () => { if (note.value) task.note = note.value; else delete task.note; write('todo-tasks', tasks); };
+  const subs = make('div');
+  (task.sub || []).forEach((x, i) => {
+    const row = make('label', { className: 'sub' + (x.d ? ' d' : '') }), cb = make('input', { type: 'checkbox', checked: x.d });
+    cb.onchange = () => { x.d = cb.checked; syncSubs(task); save(); };
+    row.append(cb, make('span', { textContent: x.t }), make('button', { type: 'button', ariaLabel: 'Удалить шаг', innerHTML: XX, onclick: e => { e.preventDefault(); task.sub.splice(i, 1); if (task.sub.length) syncSubs(task); else delete task.sub; save(); } }));
+    subs.append(row);
+  });
+  const add = make('input', { type: 'text', className: 'subadd', placeholder: 'Добавить шаг и нажать Enter', maxLength: 120, ariaLabel: 'Новый шаг' });
+  add.onkeydown = e => {
+    if (e.key !== 'Enter' || !add.value.trim()) return; e.preventDefault();
+    (task.sub = task.sub || []).push({ t: add.value.trim(), d: false }); syncSubs(task); save();
+    requestAnimationFrame(() => { const el = [...$('list').children].find(x => x._t === task); if (el) el.querySelector('.subadd').focus(); });
+  };
+  d.append(r, note, subs, add); return d;
+}
+const TPL = {};
+function addTpl(list) {
+  const have = new Set(tasks.map(t => t.text)), add = list.filter(x => !have.has(x));
+  if (!add.length) return toast('Эти задачи уже в списке');
+  const base = Date.now(), made = add.map((text, i) => ({ id: base + i, text, done: false }));
+  freshId = base; tasks.unshift(...made); filter = 'all'; save();
+  toast(`Добавлено задач: ${made.length}`, () => { tasks = tasks.filter(t => !made.includes(t)); save(); });
+}
+function drawTpls() {
+  const box = $('tpls'); box.replaceChildren();
+  Object.entries({ ...TPL, ...tpls }).forEach(([name, list]) => {
+    const b = make('button', { type: 'button', className: 'chip', textContent: name, onclick: () => addTpl(list) });
+    if (tpls[name]) b.append(make('span', { textContent: ' ×', title: 'Удалить шаблон', onclick: e => { e.stopPropagation(); delete tpls[name]; write('todo-tpl', tpls); drawTpls(); } }));
+    box.append(b);
+  });
+  box.append(make('button', { type: 'button', className: 'chip', textContent: '+ Сохранить список', onclick: () => {
+    if (!tasks.length) return toast('Список пуст');
+    let i = 1; while (tpls['Мой ' + i]) i++;
+    tpls['Мой ' + i] = tasks.map(t => t.text).slice(0, 30); write('todo-tpl', tpls); drawTpls(); toast(`Шаблон «Мой ${i}» сохранён`);
+  } }));
+}
+drawTpls();
+
+// ---------- таймер задачи (для задач в минутах) ----------
+const planMin = t => { const p = t.text.match(PLAN); return p && p[2] === 'мин' && +p[1] > 0 ? +p[1] : 0; };
+const fmtT = n => String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
+const tmLeft = t => Math.max(0, Math.round((t.tm.start + t.tm.dur * 1000 - Date.now()) / 1000));
+function beep() {
+  try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.connect(g); g.connect(a.destination); g.gain.value = .08; o.frequency.value = 880; o.start(); o.stop(a.currentTime + .4); } catch (_) {}
+  if (navigator.vibrate) navigator.vibrate(200);
+}
+function tmApply(task, finished) {
+  const P = planMin(task), tm = task.tm; delete task.tm; if (!P || !tm) return;
+  const el = finished ? tm.dur : Math.min(tm.dur, (Date.now() - tm.start) / 1000);
+  task.got = Math.min(1, (task.got || 0) + el / 60 / P); task.done = finished || task.got > .995; if (task.done) task.got = 1;
+  task.did = `${Math.max(1, Math.round(el / 60))} мин`;
+}
+function tmStart(task) {
+  const P = planMin(task); if (!P) return;
+  tasks.forEach(t => { if (t.tm && t !== task) tmApply(t, false); });
+  task.tm = { start: Date.now(), dur: Math.max(1, Math.round((1 - (task.got || 0)) * P * 60)) }; save();
+}
+const tmPause = task => { tmApply(task, false); save(); };
+setInterval(() => {
+  let fin = false;
+  tasks.forEach(t => { if (!t.tm) return; if (t.done) { delete t.tm; return; } if (tmLeft(t) <= 0) { const nm = t.text.replace(PLAN, ''); tmApply(t, true); fin = true; beep(); toast('Таймер завершён: ' + nm); } });
+  if (fin) return save();
+  all('.tmt').forEach(el => { const li = el.closest('li'); if (li && li._t && li._t.tm) el.textContent = fmtT(tmLeft(li._t)); });
+}, 500);
+
+// ---------- перетаскивание для сортировки ----------
+// Во время жеста DOM не трогаем: соседи плавно сдвигаются через translate, порядок меняется один раз при отпускании.
+function drag(li, grip) {
+  grip.addEventListener('pointerdown', e => {
+    const L = $('list');
+    if (filter !== 'all' || q || e.button > 0 || L.dataset.busy) return;
+    const items = [...L.children].filter(x => x._t), from = items.indexOf(li);
+    if (from < 0) return;
+    e.preventDefault(); L.dataset.busy = '1';
+    const id = e.pointerId, top = items.map(x => x.offsetTop), h = items.map(x => x.offsetHeight);
+    const gap = items.length > 1 ? top[1] - top[0] - h[0] : 0, step = h[from] + gap;
+    const lo = top[0] - top[from], hi = top[items.length - 1] + h[items.length - 1] - top[from] - h[from];
+    const slide = calm ? 'none' : 'translate .28s cubic-bezier(.22,1,.36,1)';
+    const y0 = e.clientY, sy0 = scrollY; let cy = e.clientY, to = from, raf = 0, over = false;
+    try { grip.setPointerCapture(id); } catch (_) {}
+    li.classList.add('drag'); li.style.transition = calm ? 'none' : 'scale .2s, box-shadow .2s'; document.body.classList.add('dragging');
+    items.forEach(x => { if (x !== li) x.style.transition = slide; });
+    const place = () => {
+      const dy = Math.max(lo, Math.min(hi, cy - y0 + scrollY - sy0)), c = top[from] + h[from] / 2 + dy;
+      to = 0; items.forEach((x, j) => { if (j !== from && top[j] + h[j] / 2 < c) to++; });
+      li.style.translate = `0 ${dy}px`;
+      items.forEach((x, j) => { if (j !== from) x.style.translate = `0 ${from < to && j > from && j <= to ? -step : from > to && j >= to && j < from ? step : 0}px`; });
+    };
+    const tick = () => {
+      if (over) return;
+      const m = 70; let v = 0;
+      if (cy < m) v = -(m - Math.max(cy, 0)) / m * 16; else if (cy > innerHeight - m) v = (Math.min(cy, innerHeight) - (innerHeight - m)) / m * 16;
+      if (v) scrollBy(0, v);
+      place(); raf = requestAnimationFrame(tick);
+    };
+    const move = ev => { if (ev.pointerId === id) { cy = ev.clientY; place(); } };
+    const end = ev => {
+      if (ev.pointerId !== id || over) return; over = true; cancelAnimationFrame(raf);
+      ['pointermove', 'pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => grip.removeEventListener(n, n === 'pointermove' ? move : end));
+      const fin = to === from ? 0 : to > from ? top[to] + h[to] - top[from] - h[from] : top[to] - top[from];
+      li.style.transition = calm ? 'none' : 'translate .28s cubic-bezier(.22,1,.36,1), scale .28s, box-shadow .28s';
+      li.style.translate = `0 ${fin}px`; li.classList.remove('drag');
+      setTimeout(() => {
+        if (li.parentNode === L && to !== from) {
+          L.insertBefore(li, to > from ? items[to].nextSibling : items[to]);
+          if (items.length === tasks.length) { const m = tasks.splice(from, 1)[0]; tasks.splice(to, 0, m); write('todo-tasks', tasks); }
+        }
+        items.forEach(x => { x.style.transition = 'none'; x.style.translate = ''; });
+        void L.offsetWidth; items.forEach(x => { x.style.transition = ''; });
+        document.body.classList.remove('dragging'); delete L.dataset.busy;
+      }, calm ? 0 : 290);
+    };
+    grip.addEventListener('pointermove', move); grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end); grip.addEventListener('lostpointercapture', end);
+    raf = requestAnimationFrame(tick);
+  });
+}
+
+// ---------- свайп влево удаляет задачу (сенсорные экраны) ----------
+function swipe(li, task) {
+  let x0 = 0, y0 = 0, dx = 0, on = false, id = null;
+  li.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' || e.target.closest('input,textarea,.grip,.det')) return; x0 = e.clientX; y0 = e.clientY; dx = 0; on = false; id = e.pointerId; });
+  li.addEventListener('pointermove', e => {
+    if (e.pointerId !== id) return;
+    const mx = e.clientX - x0, my = e.clientY - y0;
+    if (!on) {
+      if (Math.abs(my) > 12 && Math.abs(my) > Math.abs(mx)) { id = null; return; }
+      if (mx < -10 && -mx > Math.abs(my) * 1.4) { on = true; try { li.setPointerCapture(id); } catch (_) {} li.style.transition = 'none'; li.classList.add('sw'); } else return;
+    }
+    dx = Math.min(0, mx); li.style.translate = dx + 'px 0'; li.style.setProperty('--sw', Math.min(1, -dx / 110));
+  });
+  const end = e => {
+    if (e.pointerId !== id) return;
+    id = null; if (!on) return; on = false;
+    if (-dx > Math.min(110, li.offsetWidth * .35)) {
+      li.style.transition = 'translate .22s ease-in, opacity .22s'; li.style.translate = '-110% 0'; li.style.opacity = 0;
+      setTimeout(() => dropTasks([task]), calm ? 0 : 220);
+    } else {
+      li.style.transition = ''; li.style.translate = ''; li.style.setProperty('--sw', 0);
+      setTimeout(() => li.classList.remove('sw'), 360);
+    }
+  };
+  li.addEventListener('pointerup', end); li.addEventListener('pointercancel', end);
+}
+
+// ---------- список и статистика ----------
+const catRows = {};
+function render() {
+  const L = $('list'), oldTop = new Map([...L.children].map(l => [l.dataset.id, l.getBoundingClientRect().top]));
+  const n = tasks.length, d = tasks.filter(t => t.done).length, prog = n ? tasks.reduce((s, t) => s + progOf(t), 0) / n : 0;
+  const items = tasks.filter(t => matchQ(t) && (filter === 'all' || (filter === 'today' ? !t.done && t.dl && t.dl <= dayKey(new Date()) : (filter === 'done') === t.done))).map(task => {
+    const li = make('li', { className: 'task' }), pr = progOf(task), p = task.text.match(PLAN);
+    li.dataset.id = task.id; li._t = task; { const ds = dueState(task); if (ds) li.classList.add(ds === 2 ? 'late' : 'soon'); } li._to = pr; li.style.setProperty('--p', shown.get(task) ?? 0);
+    const chk = make('button', { className: 'chk', ariaLabel: task.done ? 'Вернуть в работу' : 'Отметить выполнение', innerHTML: OK,
+      onclick: () => { if (task.sub && task.sub.length) { const v = !task.done; task.sub.forEach(x => x.d = v); task.done = v; task.got = v ? 1 : 0; save(); if (v) { const nl = [...$('list').children].find(x => x._t === task); if (nl) burst(nl.querySelector('.chk')); } return; } if (task.done) { task.done = false; task.got = task.goal ? goalProgOf(task.goal) : 0; delete task.did; save(); } else if (task.goal || (!PLAN.test(task.text) && catOf(task.text) === 'own')) { task.done = true; task.got = 1; save(); const nl = [...$('list').children].find(x => x._t === task); if (nl) burst(nl.querySelector('.chk')); } else askDone(task, li); } });
+    const tb = make('div', { className: 'tb' }), ttl = make('div', { className: 'ttl' });
+    ttl.append(make('span', { textContent: task.text })); ttl.title = 'Подробности: срок, заметка, шаги'; ttl.onclick = () => { if (openIds.has(task.id)) openIds.delete(task.id); else openIds.add(task.id); render(); };
+    let meta = task.goal ? goalMeta(task) : CATS[catOf(task.text)].name + (p && pr ? ` · ${Math.round(pr * p[1] * 10) / 10} из ${p[1]} ${p[2]}` : task.did && pr ? ' · ' + task.did : '');
+    if (task.sub && task.sub.length) meta += ` · шаги ${task.sub.filter(x => x.d).length}/${task.sub.length}`;
+    if (task.dl) meta += ' · до ' + new Date(task.dl + 'T12:00:00').toLocaleDateString('ru', { day: 'numeric', month: 'short' });
+    if (task.note) meta += ' · заметка';
+    if (task.rep) meta += ' · ' + repName(task);
+    tb.append(ttl, make('div', { className: 'meta', textContent: meta }), make('div', { className: 'bar', innerHTML: '<i></i>' }));
+    if (task.done && task.tm) delete task.tm;
+    if (planMin(task) && !task.done) {
+      const tmEl = make('div', { className: 'tm' });
+      if (task.tm) tmEl.append(make('span', { className: 'tmt', textContent: fmtT(tmLeft(task)) }), make('button', { type: 'button', className: 'btn repbtn', textContent: 'Пауза', onclick: () => tmPause(task) }));
+      else tmEl.append(make('button', { type: 'button', className: 'btn repbtn', textContent: task.got ? 'Продолжить' : 'Начать', onclick: () => tmStart(task) }));
+      tb.append(tmEl);
+    }
+    const edit = make('button', { className: 'ib', innerHTML: PEN, ariaLabel: 'Изменить', onclick: () => startEdit(li, task) });
+    const del = make('button', { className: 'ib', innerHTML: XX, ariaLabel: 'Удалить', onclick: () => { li.classList.add('out'); setTimeout(() => dropTasks([task]), calm ? 0 : 230); } });
+    li.append(chk, tb, make('span', { className: 'pc', textContent: Math.round(pr * 100) + '%' }), edit, del);
+    const grip = make('span', { className: 'grip', title: 'Перетащить', tabIndex: 0, role: 'button', ariaLabel: 'Перетащить: стрелки вверх и вниз меняют порядок' });
+    grip.onkeydown = e => { if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return; e.preventDefault(); const i = tasks.indexOf(task), j = i + (e.key === 'ArrowUp' ? -1 : 1); if (j < 0 || j >= tasks.length) return; [tasks[i], tasks[j]] = [tasks[j], tasks[i]]; save(); const nl = [...$('list').children].find(x => x._t === task); if (nl) nl.querySelector('.grip').focus(); };
+    li.append(grip); drag(li, grip); swipe(li, task); if (openIds.has(task.id)) li.append(detPanel(li, task));
+    return li;
+  });
+  if (!items.length) items.push(make('li', { className: 'task empty', textContent: n ? 'Здесь пока пусто' : 'Задач пока нет. Добавьте первую выше.' }));
+  L.replaceChildren(...items);
+  L.classList.toggle('sortable', filter === 'all' && !q && tasks.length > 1);
+  freshId = null; void L.offsetWidth;
+  [...L.children].forEach((li, i) => {
+    if (li._t) { shown.set(li._t, li._to); li.style.setProperty('--p', li._to); if (li._t.done) li.classList.add('done'); }
+    const o = oldTop.get(li.dataset.id), ease = 'cubic-bezier(.22,1,.36,1)';
+    if (o === undefined) { if (rendered) li.animate([{ opacity: 0, transform: 'translateY(18px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: calm ? 1 : 600, delay: calm ? 0 : i * 40, easing: ease, fill: 'backwards' }); }
+    else { const dy = o - li.getBoundingClientRect().top; if (Math.abs(dy) > 1) li.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: calm ? 1 : 550, easing: ease }); }
+  });
+  rendered = true;
+  tween($('pct'), prog * 100, v => Math.round(v) + '%'); $('arc').getBoundingClientRect(); $('arc').style.strokeDashoffset = 100 - prog * 100;
+  tween($('sTotal'), n); tween($('sDone'), d); tween($('sActive'), n - d);
+  const ml = tasks.reduce((s, t) => { const p = t.text.match(PLAN); return catOf(t.text) === 'water' && p && KK[p[2]] ? s + progOf(t) * p[1] * KK[p[2]] : s; }, 0);
+  tween($('sWater'), ml, v => v > .5 ? Math.round(v) + ' мл' : '—');
+  $('hStat').textContent = n ? `${n} ${n === 1 ? 'задача' : 'задач'} · выполнено ${Math.round(prog * 100)}%` : 'Пока нет задач. Начните с первой.';
+  Object.keys(CATS).forEach(id => {
+    const ts = tasks.filter(t => catOf(t.text) === id), avg = ts.length ? ts.reduce((a, t) => a + progOf(t), 0) / ts.length : 0;
+    let r = catRows[id];
+    if (!r) { const row = make('div', { className: 'cr' }), w = make('div', { className: 'w' }), tp = make('div', { className: 'tp' }), l = make('span'), b = make('b'), bar = make('div', { className: 'bar', innerHTML: '<i></i>' }); tp.append(l, b); w.append(tp, bar); row.append(w); $('catBars').append(row); r = catRows[id] = { row, l, b, i: bar.firstChild }; }
+    r.row.classList.toggle('on', !!ts.length);
+    if (ts.length) { r.l.textContent = `${CATS[id].name} · ${ts.length}`; tween(r.b, avg * 100, v => Math.round(v) + '%'); r.i.style.width = avg * 100 + '%'; }
+  });
+  $('catEmpty').classList.toggle('on', !n);
+  all('#seg button').forEach(b => { const f = b.dataset.f; b.setAttribute('aria-pressed', f === filter); b.textContent = `${b.dataset.n} ${f === 'all' ? n : f === 'today' ? tasks.filter(t => !t.done && t.dl && t.dl <= dayKey(new Date())).length : f === 'active' ? n - d : d}`; });
+  movePill();
+  { const tg = [...new Set(tasks.flatMap(tagsOf))].slice(0, 12); $('tags').replaceChildren(...tg.map(x => { const b = make('button', { type: 'button', className: 'chip', textContent: x, onclick: () => { q = q.toLowerCase() === x ? '' : x; $('q').value = q; render(); } }); b.setAttribute('aria-pressed', q.toLowerCase() === x); return b; })); }
+  $('cw').classList.toggle('open', !!d);
+}
+let pillReady = false;
+function movePill() {
+  const s = $('seg'), b = s.querySelector('[aria-pressed=true]'), pl = s.querySelector('.pill');
+  if (!b || !pl || !b.offsetWidth) return;
+  if (!pillReady) pl.style.transition = 'none';
+  pl.style.width = b.offsetWidth + 'px'; pl.style.translate = b.offsetLeft + 'px 0';
+  if (!pillReady) { void pl.offsetWidth; pl.style.transition = ''; pillReady = true; }
+}
+$('seg').append(make('i', { className: 'pill' }));
+new ResizeObserver(() => { pillReady = false; movePill(); }).observe($('seg'));
+[['all', 'Все'], ['today', 'Сегодня'], ['active', 'Активные'], ['done', 'Выполненные']].forEach(([f, name]) => { const b = make('button', { type: 'button', onclick: () => { filter = f; render(); } }); b.dataset.f = f; b.dataset.n = name; $('seg').append(b); });
+function startEdit(li, task) {
+  const input = make('input', { type: 'text', value: task.text, maxLength: 200, ariaLabel: 'Текст задачи', style: 'margin:0' });
+  let closed = false;
+  const finish = keep => { if (closed) return; closed = true; if (keep && input.value.trim()) task.text = input.value.trim(); save(); };
+  input.onkeydown = e => { if (e.key === 'Enter') finish(true); if (e.key === 'Escape') finish(false); };
+  input.onblur = () => finish(true);
+  const rb = make('button', { type: 'button', className: 'btn repbtn', onpointerdown: e => e.preventDefault() });
+  const rbText = () => { rb.textContent = 'Повтор: ' + repName(task); };
+  rb.onclick = () => { const i = REPS.findIndex(r => r[0] === repOf(task)); setRep(task, REPS[(i + 1) % REPS.length][0]); rbText(); }; rbText();
+  li.replaceChildren(input, rb); input.focus();
+}
+$('q').oninput = () => { q = $('q').value.trim(); render(); };
+$('clear').onclick = () => dropTasks(tasks.filter(t => t.done));
+
+// ---------- конструктор задачи ----------
+let cat = 'own', unit = '', value = 0, lockOwn = false;
+function pills(box, names, current, pick) { box.replaceChildren(...names.map(name => make('button', { type: 'button', className: 'chip', textContent: name, ariaPressed: String(name === current), onclick: () => pick(name) }))); }
+function setValue(v) {
+  const [, min, max] = CATS[cat].units[unit];
+  value = Math.min(max, Math.max(min, Math.round(v * 100) / 100));
+  $('value').textContent = value; $('value').classList.remove('bump'); void $('value').offsetWidth; $('value').classList.add('bump'); $('range').value = value;
+}
+function setUnit(name) { unit = name; const [start, min, max, step] = CATS[cat].units[unit]; Object.assign($('range'), { min, max, step }); setValue(start); pills($('units'), Object.keys(CATS[cat].units), unit, setUnit); }
+function setKind(name) { $('text').value = name; setUnit(name === 'Планка' ? 'сек' : 'раз'); pills($('kinds'), CATS.sport.kinds, name, setKind); }
+function setCat(id) {
+  cat = id; const c = CATS[id]; $('bw').classList.toggle('open', !!c.units);
+  all('#cats button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === id));
+  if (!c.units) return;
+  $('kinds').replaceChildren();
+  if (c.kinds) pills($('kinds'), c.kinds, c.kinds.find(k => k === $('text').value), setKind);
+  setUnit(Object.keys(c.units)[0]);
+}
+Object.entries(CATS).forEach(([id, c]) => {
+  const b = make('button', { type: 'button', className: 'chip', textContent: c.name, onclick: () => { lockOwn = id === 'own'; if (id === 'own') { const t = $('text').value.trim(); if (!t || Object.values(CATS).some(x => x.title === t) || CATS.sport.kinds.includes(t)) $('text').value = ''; setCat(id); $('text').focus(); } else { $('text').value = c.title; setCat(id); if (c.kinds) setKind(c.title); } } });
+  b.dataset.c = id; $('cats').append(b);
+});
+$('text').oninput = () => { if (lockOwn) return; const f = Object.keys(CATS).find(id => CATS[id].match?.test($('text').value)) || 'own'; if (f !== cat) setCat(f); };
+$('range').oninput = () => setValue(+$('range').value);
+all('[data-step]').forEach(b => b.onclick = () => setValue(value + b.dataset.step * CATS[cat].units[unit][3]));
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const text = $('text').value.trim(); if (!text) return $('text').focus();
+  freshId = Date.now(); tasks.unshift({ id: freshId, text: cat === 'own' ? text : `${text}: ${value} ${unit}`, done: false, ...($('repNew').checked ? { rep: true } : {}) }); filter = 'all';
+  $('text').value = ''; $('repNew').checked = false; lockOwn = false; setCat('own'); save();
+};
+
+// ---------- сколько сделано ----------
+let asking = null;
+function askDone(task, li) {
+  const id = catOf(task.text), p = task.text.match(PLAN);
+  asking = { task, li, units: DONE[id].units };
+  $('askTitle').textContent = DONE[id].q; $('dTask').textContent = task.text;
+  const known = p && asking.units[p[2]];
+  chooseUnit(known ? p[2] : Object.keys(asking.units)[0]);
+  if (known) $('did').value = Math.round((1 - (task.got || 0)) * p[1] * 100) / 100 || p[1];
+  preview(); $('ask').showModal();
+}
+function chooseUnit(name) { asking.unit = name; $('did').value = asking.units[name][0]; pills($('didUnits'), Object.keys(asking.units), name, chooseUnit); preview(); }
+function preview() {
+  if (!asking) return;
+  const old = asking.task.got || 0, total = Math.min(1, old + fracOf(asking.task, asking.unit, +$('did').value || 0));
+  $('dOld').style.width = old * 100 + '%'; $('dNew').style.width = total * 100 + '%';
+  $('dPlan').textContent = total >= .995 ? 'Задача будет выполнена полностью' : `После сохранения: ${Math.round(total * 100)}%`;
+}
+const nudge = way => { $('did').value = Math.max(0, Math.round((+$('did').value + way * asking.units[asking.unit][1]) * 100) / 100); preview(); };
+$('did').oninput = preview; $('less').onclick = () => nudge(-1); $('more').onclick = () => nudge(1); $('cancel').onclick = closeAsk;
+function closeAsk() { const d = $('ask'); if (!d.open || d.classList.contains('closing')) return; d.classList.add('closing'); setTimeout(() => { d.close(); d.classList.remove('closing'); }, calm ? 0 : 240); }
+$('ask').addEventListener('cancel', e => { e.preventDefault(); closeAsk(); });
+$('ask').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeAsk(); });
+$('ok').onclick = () => {
+  const { task, li, unit } = asking, amount = +$('did').value;
+  if (!(amount > 0)) return $('did').focus();
+  closeAsk();
+  delete task.tm; task.got = Math.min(1, (task.got || 0) + fracOf(task, unit, amount)); task.done = task.got > .995; task.did = `${amount} ${unit}`;
+  save();
+  const nl = [...$('list').children].find(x => x._t === task);
+  if (nl) { nl.animate([{ boxShadow: `0 0 0 0 ${look.c1}` }, { boxShadow: '0 0 0 14px transparent' }], { duration: 1000, easing: 'ease-out' }); if (task.done) burst(nl.querySelector('.chk')); }
+};
+
+// ---------- оформление: тема, два цвета, прозрачность, обои, шрифт ----------
+const PAL = ['#3b82f6','#38bdf8','#22d3ee','#14b8a6','#22c55e','#a3e635','#facc15','#f59e0b','#f97316','#ef4444','#f43f5e','#ec4899','#d946ef','#8b5cf6','#6366f1','#f5f5f7'];
+const PAIRS = [['Сине-зелёный','#3b82f6','#14b8a6'],['Сине-красный','#3b82f6','#ef4444'],['Фиолетово-розовый','#8b5cf6','#ec4899'],['Оранжево-красный','#f97316','#ef4444'],['Бирюзово-зелёный','#22d3ee','#a3e635'],['Монохром','#f5f5f7','#8a8a94']];
+const MATS = [['Матовое', 'matte'], ['Жидкое стекло', 'glass']];
+const WALLS = ['Линии', 'Точки', 'Орбиты', 'Туман', 'Сетка', 'Звёзды', 'Дождь', 'Ленты'], THEMES = [['Тёмная', 'dark'], ['Светлая', 'light']];
+const FONTS = [['Inter', 'Inter,system-ui,sans-serif', 'Inter,system-ui,sans-serif'], ['Manrope', 'Manrope,sans-serif', 'Manrope,sans-serif'], ['Montserrat', 'Montserrat,sans-serif', 'Montserrat,sans-serif'], ['Playfair', '"Playfair Display",Georgia,serif', 'Inter,system-ui,sans-serif']];
+const FONT_URL = { Manrope: 'Manrope:wght@400;600;700;800', Montserrat: 'Montserrat:wght@400;600;700', Playfair: 'Playfair+Display:wght@600;700' }, fontLoaded = {};
+function loadFont(n) { if (!FONT_URL[n] || fontLoaded[n]) return; fontLoaded[n] = 1; document.head.append(make('link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=' + FONT_URL[n] + '&display=swap' })); }
+let look = Object.assign({ theme: 'dark', wall: 1, font: 0, c1: '#f97316', c2: '#ef4444', t: .45, v: 3 }, read('todo-look', {}));
+if (!THEMES.some(x => x[1] === look.theme)) look.theme = 'dark'; if (!MATS.some(x => x[1] === look.g)) look.g = 'matte';
+if (look.v !== 3) { look.wall = 1; look.c1 = '#f97316'; look.c2 = '#ef4444'; look.v = 3; } if (!WALLS[look.wall]) look.wall = 1; if (!FONTS[look.font]) look.font = 0;
+if (!/^#[0-9a-f]{6}$/i.test(look.c1) || !/^#[0-9a-f]{6}$/i.test(look.c2)) { look.c1 = '#f97316'; look.c2 = '#ef4444'; }
+const lum = c => { const n = parseInt(c.slice(1), 16); return (.299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255)) / 255; };
+function applyLook() {
+  const st = document.documentElement.style;
+  st.setProperty('--a1', look.c1); st.setProperty('--a2', look.c2); st.setProperty('--on', (lum(look.c1) + lum(look.c2)) / 2 > .55 ? '#0a0a0c' : '#fff');
+  st.setProperty('--o', 1 - look.t * .98); st.setProperty('--fh', FONTS[look.font][1]); st.setProperty('--fb', FONTS[look.font][2]);
+  document.body.dataset.theme = look.theme; document.body.dataset.glass = look.g; document.documentElement.dataset.cs = look.theme;
+  { const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = look.theme === 'dark' ? '#101014' : '#f2f2f4'; }
+  loadFont(FONTS[look.font][0]); $('tr').value = look.t * 100;
+  all('#sw1 button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === look.c1)); all('#sw2 button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === look.c2));
+  all('#pairs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.a === look.c1 && b.dataset.b === look.c2));
+  all('#mats button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === look.g));
+  all('#themes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === look.theme));
+  all('#walls button').forEach(b => b.setAttribute('aria-pressed', b.dataset.w == look.wall)); all('#fonts button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f == look.font));
+  write('todo-look', look);
+}
+const chip = (box, text, key, val, fn) => { const b = make('button', { type: 'button', className: 'chip', textContent: text, onclick: () => { fn(); applyLook(); } }); b.dataset[key] = val; box.append(b); return b; };
+PAL.forEach(c => ['sw1', 'sw2'].forEach((id, i) => { const b = make('button', { type: 'button', ariaLabel: c, onclick: () => { look[i ? 'c2' : 'c1'] = c; applyLook(); } }); b.dataset.c = c; b.style.setProperty('--c', c); $(id).append(b); }));
+PAIRS.forEach(([n, a, b]) => { const e = chip($('pairs'), n, 'a', a, () => { look.c1 = a; look.c2 = b; }); e.dataset.b = b; });
+THEMES.forEach(([n, k]) => chip($('themes'), n, 'k', k, () => look.theme = k));
+MATS.forEach(([n, k]) => chip($('mats'), n, 'g', k, () => look.g = k));
+WALLS.forEach((n, i) => chip($('walls'), n, 'w', i, () => look.wall = i));
+FONTS.forEach(([n], i) => chip($('fonts'), n, 'f', i, () => look.font = i));
+$('tr').oninput = () => { look.t = $('tr').value / 100; applyLook(); };
+$('palBtn').onclick = () => { const o = $('palBox').classList.toggle('open'); $('palBtn').setAttribute('aria-expanded', o); };
+document.addEventListener('click', e => { if (!e.target.closest('.menu')) { $('palBox').classList.remove('open'); $('palBtn').setAttribute('aria-expanded', false); } });
+
+// ---------- чёрно-белые абстрактные обои (без шума) ----------
+const wall = $('wall'), wx = wall.getContext('2d'), hero = $('hero'), sp = $('sp');
+let fe = .016, lowRes = false, slowT = 0, W = 0, H = 0, R = 1, ss = 0, T = 0, last = 0, maxS = 1, dk = look.theme === 'dark' ? 1 : 0;
+const wm = WALLS.map((_, i) => +(i === look.wall));
+function fit() { const w = innerWidth, h = innerHeight, r = Math.min(devicePixelRatio || 1, innerWidth < 700 ? 1 : 1.5, lowRes ? 1 : 3); if (wall.width && Math.abs(w - W) < 1 && Math.abs(h - H) < 150 && r === R) return; W = w; H = h; R = r; wall.width = Math.round(W * R); wall.height = Math.round(H * R); }
+fit(); addEventListener('resize', fit);
+new ResizeObserver(() => { maxS = Math.max(1, document.documentElement.scrollHeight - innerHeight); }).observe(document.body);
+let dotN = 0, dotX, dotY, dotVX, dotVY, dotGap = 22, dotCols = 0, dotRows = 0, dotLast = 0;
+function dotPush(x, y, power, rad) {
+  if (!dotN) return;
+  const c0 = Math.max(0, Math.floor((x - rad) / dotGap)), c1 = Math.min(dotCols - 1, Math.ceil((x + rad) / dotGap)), r0 = Math.max(0, Math.floor((y - rad) / dotGap)), r1 = Math.min(dotRows - 1, Math.ceil((y + rad) / dotGap));
+  for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+    const i = r * dotCols + c, dx = c * dotGap + dotGap / 2 - x, dy = r * dotGap + dotGap / 2 - y, d = Math.hypot(dx, dy);
+    if (d < rad) { const f = Math.pow(1 - d / rad, 2) * power, n = d || 1; dotVX[i] += dx / n * f + (d ? 0 : f); dotVY[i] += dy / n * f; }
+  }
+}
+addEventListener('pointerdown', e => { if (look.wall === 1) dotPush(e.clientX, e.clientY, 480, 140); }, { passive: true });
+addEventListener('pointermove', e => { if (look.wall === 1 && (e.pressure > 0 || e.pointerType === 'mouse')) dotPush(e.clientX, e.clientY, e.pressure > 0 ? 70 : 16, 100); }, { passive: true });
+const fogC = document.createElement('canvas'), fogX = fogC.getContext('2d'); let fogImg = null, fogF = 0, fogW = 0, fogH = 0, fogOX, fogOY, fogVX, fogVY, fogHole, fogT = 0;
+function fogPush(x, y, power, rad) {
+  if (!fogW) return;
+  const cx = x / W * fogW, cy = y / H * fogH, rc = rad / W * fogW, c0 = Math.max(0, Math.floor(cx - rc)), c1 = Math.min(fogW - 1, Math.ceil(cx + rc)), r0 = Math.max(0, Math.floor(cy - rc)), r1 = Math.min(fogH - 1, Math.ceil(cy + rc));
+  for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+    const dx = c - cx, dy = r - cy, d = Math.hypot(dx, dy); if (d >= rc) continue;
+    const i = r * fogW + c, f = Math.pow(1 - d / rc, 2), n = d || 1;
+    fogVX[i] += dx / n * f * power; fogVY[i] += dy / n * f * power; fogHole[i] = Math.min(.8, fogHole[i] + f * power * .5);
+  }
+}
+addEventListener('pointerdown', e => { if (look.wall === 3) fogPush(e.clientX, e.clientY, 1.1, 170); }, { passive: true });
+addEventListener('pointermove', e => { if (look.wall === 3 && (e.pressure > 0 || e.pointerType === 'mouse')) fogPush(e.clientX, e.clientY, e.pressure > 0 ? .16 : .04, 130); }, { passive: true });
+const NT = new Float32Array(65536); for (let i = 0; i < 65536; i++) NT[i] = Math.random();
+const vn = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf), x0 = xi & 255, x1 = (xi + 1) & 255, y0 = (yi & 255) << 8, y1 = ((yi + 1) & 255) << 8, a = NT[y0 | x0], b = NT[y0 | x1], c = NT[y1 | x0], d = NT[y1 | x1]; return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; };
+const fbm = (x, y) => { let s = 0, a = .5; for (let o = 0; o < 4; o++) { s += a * vn(x, y); x = x * 2.03 + 17.1; y = y * 2.03 + 9.7; a *= .5; } return s; };
+const stars = Array.from({ length: 160 }, () => ({ x: Math.random(), y: Math.random(), z: .15 + Math.random() * .85, p: Math.random() * 6.28 }));
+const rain = Array.from({ length: 140 }, () => ({ x: Math.random(), y: Math.random(), z: .1 + Math.random() * .9 }));
+const modes = [
+  (t, col, bg) => { for (let i = 0; i < 34; i++) { const f = i / 34, y0 = H * (.14 + .84 * f) - ss * .05 * f, yb = Math.min(H, y0 + H * .34), p = new Path2D();
+      for (let x = 0; x <= W + 14; x += 14) { const e = Math.sin(clamp(x / W) * Math.PI), y = y0 - e * H * .1 * (Math.sin(x * .009 + t * .28 + i * .2 + ss * .002) + .4 * Math.sin(x * .023 - t * .21 + i * .5)); x ? p.lineTo(x, y) : p.moveTo(x, y); }
+      const q = new Path2D(p); q.lineTo(W + 14, yb); q.lineTo(0, yb); wx.fillStyle = bg; wx.fill(q); wx.strokeStyle = col(.1 + .4 * f); wx.stroke(p); } },
+  (t, col) => { const cx = W * (.5 + .25 * Math.sin(t * .14)), cy = H * (.5 + .2 * Math.cos(t * .12)) - ss * .2, Rr = Math.max(W, H) * .6;
+    const gap = W < 700 ? 20 : 24, cols = Math.ceil(W / gap) + 1, rows = Math.ceil(H / gap) + 1, now = performance.now(), dt = Math.min(.033, (now - dotLast) / 1000 || .016); dotLast = now;
+    if (dotN !== cols * rows || dotGap !== gap) { dotN = cols * rows; dotGap = gap; dotCols = cols; dotRows = rows; dotX = new Float32Array(dotN); dotY = new Float32Array(dotN); dotVX = new Float32Array(dotN); dotVY = new Float32Array(dotN); }
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const i = r * cols + c, gx = c * gap + gap / 2, gy = r * gap + gap / 2;
+      dotVX[i] += (-95 * dotX[i] - 8 * dotVX[i]) * dt; dotVY[i] += (-95 * dotY[i] - 8 * dotVY[i]) * dt;
+      dotX[i] += dotVX[i] * dt; dotY[i] += dotVY[i] * dt;
+      const d = Math.hypot(gx - cx, gy - cy), k = .5 + .5 * Math.sin(d * .018 - t + ss * .003), fall = .3 + .7 * Math.exp(-d / Rr), disp = Math.min(1, Math.hypot(dotX[i], dotY[i]) / 16);
+      wx.fillStyle = col(Math.min(1, .13 + .5 * k * fall + .2 * disp)); wx.beginPath(); wx.arc(gx + dotX[i], gy + dotY[i], .9 + 1.8 * k * fall + .8 * disp, 0, 7); wx.fill();
+    } },
+  (t, col) => { const cx = W * .66, cy = H * .46 - ss * .12, u = Math.min(W, H) * .055;
+    for (let n = 1; n <= 16; n++) { const rad = n * u, rot = t * .03 * (n % 2 ? 1 : -1) + n * .25 + ss * .0008; wx.lineWidth = 1.6; wx.strokeStyle = col(.5 + .03 * n); wx.beginPath(); wx.ellipse(cx, cy, rad, rad * .42, rot, 0, 7); wx.stroke();
+      const an = t * .35 / Math.sqrt(n) + n * 1.3, ex = rad * Math.cos(an), ey = rad * .42 * Math.sin(an); wx.fillStyle = col(.85); wx.beginPath(); wx.arc(cx + ex * Math.cos(rot) - ey * Math.sin(rot), cy + ex * Math.sin(rot) + ey * Math.cos(rot), 2.2, 0, 7); wx.fill(); }
+    wx.fillStyle = col(1); wx.beginPath(); wx.arc(cx, cy, 4, 0, 7); wx.fill(); },
+  (t) => {
+    const fw = W < 700 ? 64 : 112, fh = Math.max(2, Math.round(fw * H / W));
+    if (fogW !== fw || fogH !== fh) { fogW = fw; fogH = fh; fogC.width = fw; fogC.height = fh; fogImg = fogX.createImageData(fw, fh); fogF = 0; const n = fw * fh; fogOX = new Float32Array(n); fogOY = new Float32Array(n); fogVX = new Float32Array(n); fogVY = new Float32Array(n); fogHole = new Float32Array(n); }
+    if (fogF++ % 2 === 0) {
+      const d = fogImg.data, cr = Math.round(55 + 180 * dk), boost = 1 + .55 * (1 - dk), sh = ss * .0015, now = performance.now(), dtf = Math.min(.06, (now - fogT) / 1000 || .033), decay = Math.exp(-dtf * 1.1); fogT = now;
+      for (let py = 0; py < fh; py++) for (let px = 0; px < fw; px++) {
+        const i = py * fw + px; fogVX[i] += (-8 * fogOX[i] - 4 * fogVX[i]) * dtf; fogVY[i] += (-8 * fogOY[i] - 4 * fogVY[i]) * dtf; fogOX[i] += fogVX[i] * dtf; fogOY[i] += fogVY[i] * dtf; fogHole[i] *= decay;
+        const nx = px / fw * 3.2 + fogOX[i], ny = py / fw * 3.2 + sh + fogOY[i];
+        const q1 = fbm(nx + t * .045, ny - t * .025), q2 = fbm(nx + 5.2 - t * .02, ny + 1.3 + t * .03);
+        const v = fbm(nx + 2.4 * q1 + t * .02, ny + 2.4 * q2), w = fbm(nx * .55 - t * .03 + 8.1, ny * .55 + t * .014 + 3.7);
+        let a1 = Math.min(1, Math.max(0, (v - .3) / .42)), a2 = Math.min(1, Math.max(0, (w - .35) / .4));
+        const al = ((a1 * a1 * (3 - 2 * a1)) * .36 + (a2 * a2 * (3 - 2 * a2)) * .2) * boost * (1 - fogHole[i]), o = i * 4;
+        d[o] = cr; d[o + 1] = cr; d[o + 2] = Math.min(255, cr + 6); d[o + 3] = Math.min(255, al * 255);
+      }
+      fogX.putImageData(fogImg, 0, 0);
+    }
+    wx.imageSmoothingEnabled = true; wx.imageSmoothingQuality = 'high'; wx.drawImage(fogC, 0, 0, W, H);
+  },
+  // Сетка: перспективный пол, уходящий к горизонту
+  (t, col) => { const hz = H * .42 - ss * .08, cx = W / 2, n = 22; wx.lineWidth = 1;
+    for (let i = 0; i < n; i++) { const f = (i + (t * .35) % 1) / n, y = hz + (H - hz + 40) * f * f; wx.strokeStyle = col(.06 + .5 * f); wx.beginPath(); wx.moveTo(0, y); wx.lineTo(W, y); wx.stroke(); }
+    wx.strokeStyle = col(.22); wx.beginPath();
+    for (let i = -26; i <= 26; i++) { wx.moveTo(cx, hz); wx.lineTo(cx + i * W * .09, H + 40); } wx.stroke();
+    wx.strokeStyle = col(.6); wx.beginPath(); wx.moveTo(0, hz); wx.lineTo(W, hz); wx.stroke();
+    wx.strokeStyle = col(.4); wx.beginPath(); wx.arc(cx, hz, Math.min(W, H) * .14, Math.PI, 0); wx.stroke(); },
+  // Звёзды: мерцающие точки с параллаксом при прокрутке
+  (t, col) => { wx.lineWidth = 1;
+    stars.forEach(s => { const x = ((s.x + t * .004 * s.z) % 1) * W, y = ((((s.y + t * .01 * s.z) % 1) * H - ss * .3 * s.z) % H + H) % H, tw = .55 + .45 * Math.sin(t * 1.4 + s.p);
+      wx.fillStyle = col((.2 + .7 * s.z) * tw); wx.beginPath(); wx.arc(x, y, .6 + 1.8 * s.z, 0, 7); wx.fill();
+      if (s.z > .8) { wx.strokeStyle = col(.18 * tw); wx.beginPath(); wx.moveTo(x, y); wx.lineTo(x - 14 * s.z, y - 36 * s.z); wx.stroke(); } }); },
+  // Дождь: тонкие косые штрихи разной глубины
+  (t, col) => { wx.lineWidth = 1;
+    rain.forEach(d => { const y = ((((d.y + t * (.1 + .22 * d.z)) % 1) * H * 1.1 - ss * .2 * d.z) % (H * 1.1) + H * 1.1) % (H * 1.1) - H * .05, x = d.x * W * 1.15 - y * .16, l = 26 + 70 * d.z;
+      wx.strokeStyle = col(.08 + .42 * d.z); wx.beginPath(); wx.moveTo(x, y); wx.lineTo(x + l * .16, y - l); wx.stroke(); }); },
+  // Ленты: плавные полупрозрачные шёлковые полосы
+  (t, col) => { wx.lineWidth = 1.2;
+    for (let j = 0; j < 6; j++) { const base = H * (.2 + .12 * j) - ss * (.04 + .02 * j), th = 26 + 14 * Math.sin(t * .3 + j), top = new Path2D(), back = [];
+      for (let x = 0; x <= W + 20; x += 20) { const y = base + 46 * Math.sin(x * .004 + t * .2 + j) + 22 * Math.sin(x * .009 - t * .15 + j * 2); x ? top.lineTo(x, y) : top.moveTo(x, y); back.push([x, y + th]); }
+      const f = new Path2D(top); for (let i = back.length - 1; i >= 0; i--) f.lineTo(back[i][0], back[i][1]); f.closePath();
+      wx.fillStyle = col(.05 + .02 * j); wx.fill(f); wx.strokeStyle = col(.3); wx.stroke(top); } }
+];
+function paintWall(ms) {
+  requestAnimationFrame(paintWall);
+  if (document.hidden) { last = ms; return; }
+  const dt = Math.min(.05, (ms - last) / 1000 || .016); last = ms;
+  const k = s => 1 - Math.exp(-dt * s);
+  fe += (dt - fe) * .06; if (fe > .024) { slowT += dt; if (slowT > 1.5 && !lowRes) { lowRes = true; fit(); } } else slowT = 0;
+  ss += (scrollY - ss) * k(6); if (!calm) T += fe;
+  dk += ((look.theme === 'dark') - dk) * k(4.5); if (Math.abs(dk - (look.theme === 'dark')) < .002) dk = +(look.theme === 'dark');
+  wm.forEach((v, i) => { const g = +(i === look.wall); wm[i] = Math.abs(g - v) < .003 ? g : v + (g - v) * k(3.5); });
+  hero.style.transform = `translate3d(0,${ss * .22}px,0)`; hero.style.opacity = clamp(1 - ss / (H * .85)); sp.style.transform = `scaleX(${clamp(ss / maxS)})`;
+  const c = Math.round(255 * dk), col = a => `rgba(${c},${c},${c},${a})`, b = Math.round(242 - 234 * dk), bg = `rgb(${b},${b},${Math.round(244 - 233 * dk)})`;
+  wx.setTransform(wall.width / W, 0, 0, wall.height / H, 0, 0); wx.globalAlpha = 1; wx.fillStyle = bg; wx.fillRect(0, 0, W, H); wx.lineWidth = 1;
+  modes.forEach((m, i) => { if (wm[i] < .004) return; wx.globalAlpha = wm[i] * (i >= 1 ? 1 : .35); m(T, col, bg); });
+  wx.globalAlpha = 1;
+  const vc = Math.round(255 * (1 - dk)), vg = wx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, Math.max(W, H) * .78);
+  vg.addColorStop(0, `rgba(${vc},${vc},${vc},0)`); vg.addColorStop(1, `rgba(${vc},${vc},${vc},${.75 - .05 * dk})`); wx.fillStyle = vg; wx.fillRect(0, 0, W, H);
+}
+
+// ---------- текст страницы ----------
+const FEAT = [['Частичное выполнение', 'Выпили 100 мл из 250? Задача заполнится на сорок процентов и останется открытой, пока вы не доберёте остальное.'], ['Единицы измерения', 'Миллилитры, стаканы, минуты, шаги, километры: задача знает, как считать прогресс в выбранных единицах.'], ['Умный ввод', 'Напишите «вода» или «отжимания», и выбор количества откроется сам. Не нужно листать настройки.'], ['Тема и прозрачность', 'Тёмная и светлая тема, плавная регулировка прозрачности панелей и девять абстрактных чёрно-белых обоев.'], ['Два ваших цвета', 'Выберите готовую пару или соберите свою из шестнадцати цветов. Акценты изменятся везде сразу, обои останутся строгими.'], ['Всё остаётся у вас', 'Задачи сохраняются в браузере. Без регистрации, без облака и без лишних разрешений.']];
+const STEPS = [['Добавьте задачу', 'Выберите категорию или напишите своё. Укажите количество: сколько воды выпить, сколько минут погулять.'], ['Отмечайте прогресс', 'Нажмите на кружок и введите, сколько уже сделано. Круг и полоска заполнятся ровно на эту долю.'], ['Следите за результатом', 'Справа видна общая картина: процент выполнения, количество задач и разбивка по категориям.']];
+const FAQ = [['Где хранятся мои задачи?', 'Только в вашем браузере на этом устройстве. Если очистить данные сайта, список исчезнет, поэтому не используйте его для чего-то незаменимого.'], ['Можно ли отметить задачу частично?', 'Да. Нажмите на кружок слева от задачи, укажите, сколько сделали, и прогресс добавится. Вернуться и дополнить можно в любой момент.'], ['Как пересчитываются единицы?', 'Для воды миллилитры, литры и стаканы переводятся друг в друга: один стакан равен 250 мл. В остальных задачах прогресс считается в той же единице, что указана в плане.'], ['Что, если я ввёл больше плана?', 'Задача выполнится полностью. Лишнее количество просто не учитывается, прогресс не превысит сто процентов.'], ['Как поменять оформление?', 'Нажмите на кнопку с тремя полосками в правом верхнем углу. Там тема, прозрачность панелей, цвета, обои и шрифт.']];
+FEAT.forEach(([h, p], i) => { const c = make('article', { className: 'card feat rv' }); c.style.setProperty('--i', i % 3); c.append(make('span', { className: 'num', textContent: String(i + 1).padStart(2, '0') }), make('h3', { textContent: h }), make('p', { textContent: p })); $('feat').append(c); });
+STEPS.forEach(([h, p], i) => { const c = make('article', { className: 'card feat rv' }); c.style.setProperty('--i', i); c.append(make('span', { className: 'num', textContent: 'ШАГ ' + (i + 1) }), make('h3', { textContent: h }), make('p', { textContent: p })); $('steps').append(c); });
+FAQ.forEach(([q, a]) => { const d = make('details'), s = make('summary', { textContent: q }); d.append(s, make('p', { textContent: a })); $('faqList').append(d); });
+
+// ---------- запуск ----------
+setCat('own'); render(); applyLook(); requestAnimationFrame(paintWall);
+// ---------- 3D-орбита ----------
+(() => {
+  const S = (body) => `<svg viewBox="0 0 48 48" aria-hidden="true">${body}</svg>`, DROP = 'M24 4C24 4 9 20 9 30a15 15 0 0 0 30 0C39 20 24 4 24 4Z';
+  const OBJ = [
+    ['Вода', S(`<path d="${DROP}" fill="url(#og1)"/><path d="${DROP}" fill="url(#ogs)"/><path d="M16 31a8 8 0 0 0 5.5 7.4" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3" stroke-linecap="round"/>`)],
+    ['Спорт', S('<rect x="17" y="21" width="14" height="6" rx="3" fill="url(#og2)"/><rect x="5" y="15" width="7" height="18" rx="3.2" fill="url(#og1)"/><rect x="36" y="15" width="7" height="18" rx="3.2" fill="url(#og1)"/><rect x="11" y="10" width="8" height="28" rx="3.5" fill="url(#og1)"/><rect x="29" y="10" width="8" height="28" rx="3.5" fill="url(#og1)"/><path d="M14 14v8M32 14v8" stroke="#fff" stroke-opacity=".6" stroke-width="2.4" stroke-linecap="round"/>')],
+    ['Чтение', S('<rect x="8" y="7" width="32" height="35" rx="4" fill="url(#og1)"/><rect x="13" y="10" width="25" height="29" rx="2" fill="#fff" fill-opacity=".93"/><rect x="8" y="7" width="7" height="35" rx="3.5" fill="url(#og2)"/><rect x="19" y="16" width="14" height="2.6" rx="1.3" fill="url(#og1)" fill-opacity=".6"/><rect x="19" y="22" width="14" height="2.6" rx="1.3" fill="url(#og1)" fill-opacity=".6"/><rect x="19" y="28" width="9" height="2.6" rx="1.3" fill="url(#og1)" fill-opacity=".6"/>')],
+    ['Готово', S('<circle cx="24" cy="24" r="18" fill="url(#og1)"/><circle cx="24" cy="24" r="18" fill="url(#ogs)"/><path d="M10.5 19a14 14 0 0 1 27 0" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/><path d="M15 25l6 6 12-13" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>')],
+    ['Цель', S('<circle cx="24" cy="24" r="18" fill="url(#og1)"/><circle cx="24" cy="24" r="12" fill="#fff" fill-opacity=".93"/><circle cx="24" cy="24" r="7" fill="url(#og2)"/><circle cx="24" cy="24" r="2.6" fill="#fff"/><path d="M25.5 22.5L37 11M36 12l1-6M36 12l6-1" fill="none" stroke="#2b2b33" stroke-width="2.6" stroke-linecap="round"/>')],
+    ['Награда', S('<path d="M14 11H8v4a7 7 0 0 0 7 7M34 11h6v4a7 7 0 0 1-7 7" fill="none" stroke="url(#og2)" stroke-width="3" stroke-linecap="round"/><path d="M14 7h20v13a10 10 0 0 1-20 0z" fill="url(#og1)"/><rect x="21" y="30" width="6" height="7" fill="url(#og2)"/><rect x="13" y="37" width="22" height="6" rx="3" fill="url(#og1)"/><path d="M18 11v8" stroke="#fff" stroke-opacity=".5" stroke-width="2.5" stroke-linecap="round"/><polygon points="24,11 25.8,15 30,15.4 26.8,18.2 27.8,22.4 24,20.2 20.2,22.4 21.2,18.2 18,15.4 22.2,15" fill="#fff" fill-opacity=".92"/>')],
+    ['План', S('<rect x="7" y="10" width="34" height="32" rx="6" fill="#fff" fill-opacity=".93"/><path d="M7 16a6 6 0 0 1 6-6h22a6 6 0 0 1 6 6v5H7z" fill="url(#og1)"/><rect x="14" y="5" width="4" height="9" rx="2" fill="url(#og2)"/><rect x="30" y="5" width="4" height="9" rx="2" fill="url(#og2)"/><g fill="url(#og2)" fill-opacity=".7"><rect x="13" y="26" width="5.5" height="5.5" rx="1.6"/><rect x="21.2" y="26" width="5.5" height="5.5" rx="1.6"/><rect x="29.5" y="26" width="5.5" height="5.5" rx="1.6"/><rect x="13" y="34" width="5.5" height="5.5" rx="1.6"/></g><rect x="21.2" y="34" width="5.5" height="5.5" rx="1.6" fill="url(#og1)"/>')],
+    ['Время', S('<rect x="20" y="3" width="8" height="4.5" rx="1.8" fill="url(#og2)"/><circle cx="24" cy="26" r="17" fill="url(#og1)"/><circle cx="24" cy="26" r="12.5" fill="#fff" fill-opacity=".93"/><path d="M24 26v-9M24 26l6 4" fill="none" stroke="#2b2b33" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="26" r="2.2" fill="url(#og2)"/><path d="M10.5 21a14 14 0 0 1 8-8" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.6" stroke-linecap="round"/>')]
+  ];
+  const stage = $('orbit'), trk = $('trk'), box = $('orb'), pctEl = $('oPct');
+  const els = OBJ.map(([name, svg]) => { const d = make('div', { className: 'oi', innerHTML: svg + `<span class="lb">${name}</span>` }); stage.append(d); return d; });
+  const TILT = -24 * Math.PI / 180, cT = Math.cos(TILT), sT = Math.sin(TILT);
+  let ang = 0, last = performance.now(), W = 0, H = 0, RX = 200, RY = 60, N = els.length, hold = false, on = true, shownPct = -1;
+  function size() {
+    const r = stage.getBoundingClientRect(); W = r.width; H = r.height;
+    N = W < 560 ? 6 : 8; els.forEach((el, i) => { el.hidden = i >= N; });
+    RX = Math.max(80, Math.min(W / 2 - (W < 560 ? 46 : 60), 330)); RY = Math.max(36, RX * .3);
+    Object.assign(trk.style, { width: RX * 2 + 'px', height: RY * 2 + 'px', marginLeft: -RX + 'px', marginTop: -RY + 'px', rotate: '-24deg' });
+  }
+  function place() {
+    for (let i = 0; i < N; i++) {
+      const a = ang + i * 2 * Math.PI / N, x = RX * Math.cos(a), y = RY * Math.sin(a), s = Math.sin(a), k = (s + 1) / 2;
+      const X = x * cT - y * sT, Y = x * sT + y * cT, el = els[i];
+      el.style.transform = `translate(${W / 2 + X}px,${H / 2 + Y}px) scale(${(.8 + .4 * k).toFixed(3)})`;
+      el.style.opacity = (.5 + .5 * k).toFixed(3); el.style.zIndex = s > 0 ? 3 : 1;
+    }
+  }
+  function frame(now) {
+    if (!on) return;
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (!hold && !calm) ang += dt * .6;
+    place();
+    const n = tasks.length, v = Math.round((n ? tasks.reduce((s, t) => s + progOf(t), 0) / n : 0) * 100);
+    if (v !== shownPct) { shownPct = v; pctEl.textContent = v + '%'; }
+    requestAnimationFrame(frame);
+  }
+  els.forEach(el => { el.addEventListener('pointerenter', () => { hold = true; }); el.addEventListener('pointerleave', () => { hold = false; }); });
+  size(); place();
+  if ('ResizeObserver' in window) new ResizeObserver(size).observe(stage); else addEventListener('resize', size);
+  if ('IntersectionObserver' in window) new IntersectionObserver(l => { const v = l[0].isIntersecting; if (v && !on) { on = true; last = performance.now(); requestAnimationFrame(frame); } on = v; }, { threshold: 0 }).observe(box);
+  requestAnimationFrame(frame);
+})();
+
+if ('IntersectionObserver' in window) { const io = new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .08 }); all('.rv').forEach(el => io.observe(el)); }
+else all('.rv').forEach(el => el.classList.add('in'));
+</script>
+<script>
+// ---------- anime.js: оживляем страницу ----------
+(() => {
+  if (typeof anime === 'undefined' || calm) return;
+  const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
+
+  // разбивка текста на слова или буквы
+  const wrapWords = (node, letters) => {
+    const out = [], frag = document.createDocumentFragment();
+    node.textContent.split(/(\s+)/).forEach(part => {
+      if (!part) return;
+      if (/^\s+$/.test(part)) { frag.append(' '); return; }
+      const w = make('span'); w.style.cssText = 'display:inline-block;white-space:nowrap';
+      if (letters) [...part].forEach(ch => { const s = make('span', { textContent: ch }); s.style.cssText = 'display:inline-block;opacity:0'; w.append(s); out.push(s); });
+      else { w.textContent = part; w.style.opacity = 0; out.push(w); }
+      frag.append(w);
+    });
+    node.replaceWith(frag); return out;
+  };
+
+  // 1. Заголовок героя: буквы вылетают по очереди, градиентная строка всплывает следом
+  const h1 = document.querySelector('.hero h1');
+  if (h1) {
+    h1.setAttribute('aria-label', h1.textContent);
+    const first = [...h1.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()), g = h1.querySelector('.grad');
+    const L = first ? wrapWords(first, true) : [];
+    if (g) { g.style.display = 'inline-block'; g.style.opacity = 0; }
+    anime.timeline({ easing: 'easeOutExpo' })
+      .add({ targets: L, opacity: [0, 1], translateY: [60, 0], rotate: [10, 0], duration: 1000, delay: anime.stagger(40, { start: 200 }) })
+      .add({ targets: g, opacity: [0, 1], translateY: [40, 0], scale: [.92, 1], duration: 1100 }, '-=700');
+  }
+
+  // 2. Заголовки секций: слова появляются, когда секция попадает в экран
+  all('.head h2, .endcta h2').forEach(h => {
+    const t = []; h.setAttribute('aria-label', h.textContent);
+    [...h.childNodes].forEach(n => {
+      if (n.nodeType === 3) t.push(...wrapWords(n, false));
+      else if (n.nodeType === 1 && n.tagName !== 'BR') { n.style.display = 'inline-block'; n.style.opacity = 0; t.push(n); }
+    });
+    const go = () => anime({ targets: t, opacity: [0, 1], translateY: [34, 0], duration: 900, delay: anime.stagger(70), easing: 'easeOutExpo' });
+    if ('IntersectionObserver' in window) { const o = new IntersectionObserver(l => { if (l[0].isIntersecting) { o.disconnect(); go(); } }, { threshold: .4 }); o.observe(h); } else go();
+  });
+
+  // 3. Орбита: волны вокруг центрального шара и пружинка у значков
+  const core = $('core');
+  if (core) {
+    const rings = [0, 1].map(() => { const r = make('i'); r.style.cssText = 'position:absolute;inset:0;border-radius:50%;border:2px solid var(--a1);pointer-events:none'; core.append(r); return r; });
+    anime({ targets: rings, scale: [1, 2.4], opacity: [.55, 0], duration: 2600, delay: anime.stagger(1300), loop: true, easing: 'easeOutQuad' });
+  }
+  all('.oi').forEach(el => el.addEventListener('pointerenter', () => {
+    const s = el.querySelector('svg'); anime.remove(s);
+    anime({ targets: s, rotate: [0, -14, 12, -6, 0], scale: [1, 1.28, 1], duration: 700, easing: 'easeInOutQuad' });
+  }));
+
+  // 4. Взрыв частиц при отметке задачи
+  burst = el => {
+    if (!el) return;
+    const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, cols = [look.c1, look.c2, '#fff'];
+    const ps = Array.from({ length: 18 }, (_, i) => {
+      const d = make('i'), w = 5 + Math.random() * 5;
+      d.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:${w}px;height:${w}px;margin:${-w / 2}px;border-radius:${i % 3 ? '50%' : '2px'};pointer-events:none;z-index:60;background:${cols[i % 3]}`;
+      document.body.append(d); return d;
+    });
+    const ring = make('i'); ring.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:30px;height:30px;margin:-15px;border-radius:50%;border:2px solid ${look.c1};pointer-events:none;z-index:60`;
+    document.body.append(ring);
+    anime({ targets: ring, scale: [.4, 3.2], opacity: [.9, 0], duration: 700, easing: 'easeOutQuart', complete: () => ring.remove() });
+    anime({ targets: ps, translateX: () => anime.random(-90, 90), translateY: () => anime.random(-90, 70), rotate: () => anime.random(-360, 360), scale: [1, 0], opacity: [1, 0], duration: () => anime.random(700, 1200), easing: 'easeOutCubic', complete: () => ps.forEach(p => p.remove()) });
+  };
+
+  // 5. Конфетти, когда выполнены все задачи
+  const confetti = () => {
+    const r = $('pct').getBoundingClientRect(), inView = r.bottom > 0 && r.top < innerHeight;
+    const cx = inView ? r.left + r.width / 2 : innerWidth / 2, cy = inView ? r.top + r.height / 2 : innerHeight * .45, cols = [look.c1, look.c2, '#ffffff', '#fbbf24'];
+    for (let i = 0; i < 70; i++) {
+      const p = make('i'), w = 6 + Math.random() * 6;
+      p.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:${w}px;height:${w * (Math.random() > .5 ? 1 : 2.2)}px;border-radius:${Math.random() > .6 ? '50%' : '2px'};background:${cols[i % 4]};pointer-events:none;z-index:70`;
+      document.body.append(p);
+      const up = anime.random(-320, -90);
+      anime({ targets: p, translateX: [{ value: anime.random(-280, 280), duration: 1500, easing: 'easeOutQuad' }], translateY: [{ value: up, duration: 650, easing: 'easeOutCubic' }, { value: up + anime.random(320, 520), duration: 1100, easing: 'easeInQuad' }], rotate: { value: anime.random(-720, 720), duration: 1750 }, opacity: [{ value: 1, duration: 1100 }, { value: 0, duration: 650 }], delay: anime.random(0, 150), easing: 'linear', complete: () => p.remove() });
+    }
+  };
+  const celebrate = () => {
+    document.body.classList.add('party');
+    const pc = $('pct');
+    pc.animate([{ transform: 'scale(1)', textShadow: '0 0 0 transparent' }, { transform: 'scale(1.35)', textShadow: '0 0 18px var(--a1), 0 0 42px var(--a2)', offset: .35 }, { transform: 'scale(1)', textShadow: '0 0 0 transparent' }], { duration: calm ? 1 : 1300, delay: calm ? 0 : 850, easing: 'cubic-bezier(.22,1,.36,1)' });
+    clearTimeout(celebrate.t); celebrate.t = setTimeout(() => document.body.classList.remove('party'), 4200);
+  };
+  const dkey = d => { const x = new Date(d); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+  const plDays = n => { const a = n % 100, b = n % 10; return a > 10 && a < 20 ? 'дней' : b === 1 ? 'день' : b > 1 && b < 5 ? 'дня' : 'дней'; };
+  let days = read('todo-days', {}); if (!days || typeof days !== 'object' || Array.isArray(days)) days = {};
+  const sbox = make('div', { className: 'streak' }), sn = make('b'), sl = make('span'), sg = make('div', { className: 'sgrid' }), sh = make('div', { className: 'sh' });
+  sh.append(sn, sl); sbox.append(make('h4', { textContent: 'Серия' }), sh, sg); $('sTotal').closest('.stats').after(sbox);
+  const drawStreak = () => {
+    const t = new Date(); let n = 0; const c = new Date(t); if (!days[dkey(c)]) c.setDate(c.getDate() - 1);
+    while (days[dkey(c)] && n < 3650) { n++; c.setDate(c.getDate() - 1); }
+    sn.textContent = n; sl.textContent = plDays(n) + ' подряд, когда выполнен весь список';
+    sg.replaceChildren(...Array.from({ length: 28 }, (_, i) => { const d = new Date(t); d.setDate(t.getDate() - 27 + i); const el = make('i'); if (days[dkey(d)]) el.className = 'on'; if (i === 27) el.classList.add('today'); el.title = d.toLocaleDateString('ru'); return el; }));
+  };
+  const markToday = on => { const k = dkey(new Date()); if (on) days[k] = 1; else delete days[k]; write('todo-days', days); drawStreak(); };
+  drawStreak();
+  const hbox = make('div', { className: 'hist' }), hg = make('div', { className: 'hgrid' }), hs = make('span');
+  hbox.append(make('h4', { textContent: 'Неделя' }), hg, hs); sbox.after(hbox);
+  const drawHist = () => {
+    const t = new Date(); let sum = 0, cnt = 0;
+    hg.replaceChildren(...Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(t); d.setDate(t.getDate() - 6 + i); const e = hist[dkey(d)], has = e && e.p != null, p = has ? e.p : 0; if (has) { sum += p; cnt++; }
+      const col = make('div', { className: 'hc' }), bar = make('i'); bar.style.height = Math.max(4, p * .7) + '%'; bar.title = has ? `${p}% · выполнено ${e.d} из ${e.n}` : 'нет данных';
+      col.append(bar, make('em', { textContent: d.toLocaleDateString('ru', { weekday: 'short' }) })); return col;
+    }));
+    hs.textContent = cnt ? `В среднем ${Math.round(sum / cnt)}% за ${cnt} ${plDays(cnt)}` : 'Статистика появится после первого дня';
+  };
+  const recordHist = () => {
+    const n = tasks.length, k = dkey(new Date()); if (!n) return;
+    hist[k] = { ...(hist[k] || {}), p: Math.round(tasks.reduce((a, x) => a + progOf(x), 0) / n * 100), d: tasks.filter(x => x.done).length, n };
+    const ks = Object.keys(hist); if (ks.length > 120) ks.sort().slice(0, ks.length - 120).forEach(x => delete hist[x]);
+    write('todo-hist', hist); drawHist();
+  };
+  drawHist();
+  const isFull = () => tasks.length > 0 && tasks.every(t => progOf(t) >= 1);
+  let wasFull = isFull();
+  const baseRender = render;
+  render = function () { baseRender.apply(this, arguments); recordHist(); const f = isFull(); if (f && !wasFull) { confetti(); celebrate(); markToday(true); } if (!f) { document.body.classList.remove('party'); if (wasFull) markToday(false); } wasFull = f; };
+
+  const rollover = () => {
+    const today = dkey(new Date()), last = read('todo-day', null);
+    if (last === today) return;
+    write('todo-day', today);
+    if (last === null) return;
+    let ch = false; const dows = new Set();
+    for (let d = new Date(last + 'T12:00:00'), n = 0; n < 14; n++) { d.setDate(d.getDate() + 1); dows.add(d.getDay()); if (dayKey(d) === today) break; }
+    tasks.forEach(t => { if (t.rep && (!t.rd || t.rd.some(x => dows.has(x))) && (t.done || t.got)) { if (t.sub) t.sub.forEach(x => x.d = false); delete t.tm; t.done = false; t.got = t.goal ? goalProgOf(t.goal) : 0; delete t.did; ch = true; } });
+    if (ch) save();
+    drawStreak();
+  };
+  rollover(); setInterval(rollover, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) rollover(); });
+
+  if (!fine) return;
+
+  // 7. Магнитные кнопки
+  all('.cta .btn, .endcta .btn').forEach(b => {
+    b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); anime.remove(b); anime({ targets: b, translateX: (e.clientX - r.left - r.width / 2) * .25, translateY: (e.clientY - r.top - r.height / 2) * .35, duration: 300, easing: 'easeOutQuad' }); });
+    b.addEventListener('pointerleave', () => { anime.remove(b); anime({ targets: b, translateX: 0, translateY: 0, duration: 900, easing: 'easeOutElastic(1, .5)' }); });
+  });
+})();
+</script>
+<script>
+// ---------- Liquid Slider (Kokonut UI): стакан воды для задач про воду ----------
+// Порт компонента kokonutui.com/r/liquid-slider.json на чистый JS: та же физика волн, пузырьки и пружина уровня.
+(() => {
+  const host = $('glassw'); if (!host) return;
+  const LEFT = 84, RIGHT = 196, CX = (LEFT + RIGHT) / 2, RADIUS = (RIGHT - LEFT) / 2, RY = 9, RIM_Y = 104, FLOOR_Y = 312, EMPTY_Y = FLOOR_Y, FULL_Y = RIM_Y + 16;
+  const COLUMNS = 34, STEP = 1 / 120, SPREAD = 2600, TENSION = 30, DAMPING = 2.4, VISCOSITY = 22, MAX_WAVE = 16, GRAB = 900, GRAB_REACH = 2.6, GRAB_MAX = 14, STIR = .55;
+  const LEVEL_STIFFNESS = 220, LEVEL_DAMPING = 26, MAX_BUBBLES = 14, REST_EPSILON = .02;
+  const VB = [56, 88, 190, 238], TICK = { 'мл': 500, 'стаканов': 3, 'л': 1 };
+  const clampN = (v, a, b) => Math.min(Math.max(v, a), b), f2 = n => n.toFixed(2), fmt = v => String(Math.round(v * 100) / 100).replace('.', ',');
+  const COLX = [], DEPTH = [];
+  for (let i = 0; i < COLUMNS; i++) { const x = LEFT + i / (COLUMNS - 1) * (RIGHT - LEFT), u = (x - CX) / RADIUS; COLX.push(Math.round(x * 100) / 100); DEPTH.push(Math.round(RY * Math.sqrt(Math.max(0, 1 - u * u)) * 100) / 100); }
+  const levelToY = l => EMPTY_Y - l * (EMPTY_Y - FULL_Y);
+  const front = (ly, h, i) => Math.min(ly + h[i] + DEPTH[i], FLOOR_Y + DEPTH[i]);
+  const surfacePath = (ly, h) => { let d = ''; for (let i = 0; i < COLUMNS; i++) d += `${i ? 'L' : 'M'}${f2(COLX[i])} ${f2(Math.min(ly + h[i] - DEPTH[i], FLOOR_Y))}`; for (let i = COLUMNS - 1; i >= 0; i--) d += `L${f2(COLX[i])} ${f2(front(ly, h, i))}`; return d + 'Z'; };
+  const bodyPath = (ly, h) => { let d = ''; for (let i = 0; i < COLUMNS; i++) d += `${i ? 'L' : 'M'}${f2(COLX[i])} ${f2(front(ly, h, i))}`; return `${d}L${RIGHT} ${FLOOR_Y} A${RADIUS} ${RY} 0 0 1 ${LEFT} ${FLOOR_Y}Z`; };
+  const lipPath = (ly, h) => { let d = ''; for (let i = 1; i < COLUMNS - 1; i++) d += `${i === 1 ? 'M' : 'L'}${f2(COLX[i])} ${f2(front(ly, h, i))}`; return d; };
+  const heightAt = (h, x) => { const t = clampN((x - LEFT) / (RIGHT - LEFT), 0, 1) * (COLUMNS - 1), i = Math.floor(t), j = Math.min(i + 1, COLUMNS - 1); return h[i] + (h[j] - h[i]) * (t - i); };
+
+  host.innerHTML = `<div class="lq" role="slider" tabindex="0" aria-label="Количество воды" aria-orientation="vertical"><svg viewBox="${VB.join(' ')}" aria-hidden="true">
+    <defs><clipPath id="lqc"><path d="M${LEFT} ${RIM_Y}L${RIGHT} ${RIM_Y}L${RIGHT} ${FLOOR_Y}A${RADIUS} ${RY} 0 0 1 ${LEFT} ${FLOOR_Y}Z"/></clipPath></defs>
+    <path class="gback" d="M${LEFT} ${RIM_Y}A${RADIUS} ${RY} 0 0 1 ${RIGHT} ${RIM_Y}L${RIGHT} ${FLOOR_Y}A${RADIUS} ${RY} 0 0 1 ${LEFT} ${FLOOR_Y}Z"/>
+    <path class="gline" d="M${LEFT} ${FLOOR_Y}A${RADIUS} ${RY} 0 0 1 ${RIGHT} ${FLOOR_Y}" stroke-width="1"/>
+    <g clip-path="url(#lqc)"><path class="gbody"/>${Array.from({ length: MAX_BUBBLES }, () => `<circle class="gbub" cx="${CX}" cy="${FLOOR_Y}" r="1" stroke-width=".75" style="opacity:0"/>`).join('')}<path class="gsurf"/><path class="glip" stroke-linecap="round" stroke-width="1"/></g>
+    <g class="gticks"></g>
+    <ellipse class="gline" cx="${CX}" cy="${RIM_Y}" rx="${RADIUS}" ry="${RY}" stroke-width="1.5"/>
+    <path class="gline" d="M${LEFT} ${RIM_Y}L${LEFT} ${FLOOR_Y}A${RADIUS} ${RY} 0 0 0 ${RIGHT} ${FLOOR_Y}L${RIGHT} ${RIM_Y}" stroke-width="1.5"/>
+    <line class="grefl" x1="${LEFT + 9}" x2="${LEFT + 9}" y1="${RIM_Y + 22}" y2="${FLOOR_Y - 14}" stroke-linecap="round" stroke-width="3"/>
+  </svg></div>`;
+  const root = host.firstElementChild, svg = root.querySelector('svg'), body = svg.querySelector('.gbody'), surf = svg.querySelector('.gsurf'), lip = svg.querySelector('.glip'), tickG = svg.querySelector('.gticks'), bubEls = [...svg.querySelectorAll('.gbub')];
+  const NS = 'http://www.w3.org/2000/svg';
+  const s = { h: new Float64Array(COLUMNS), v: new Float64Array(COLUMNS), a: new Float64Array(COLUMNS), level: 0, levelSpeed: 0, target: 0, bubbles: [], raf: 0, last: 0, carry: 0, held: false, pointerId: -1, px: 0, py: 0, pvx: 0, lastPx: 0, lastT: 0, seed: 1 };
+  const rnd = () => { s.seed = (s.seed * 16807) % 2147483647; return s.seed / 2147483647; };
+
+  function draw() {
+    const y = levelToY(s.level);
+    surf.setAttribute('d', surfacePath(y, s.h)); body.setAttribute('d', bodyPath(y, s.h)); lip.setAttribute('d', lipPath(y, s.h));
+    bubEls.forEach((el, i) => { const b = s.bubbles[i]; if (b) { el.setAttribute('cx', f2(b.x + Math.sin(b.phase) * 1.6)); el.setAttribute('cy', f2(b.y)); el.setAttribute('r', f2(b.r)); el.style.opacity = 1; } else el.style.opacity = 0; });
+  }
+  function stepLevel() {
+    s.levelSpeed += ((s.target - s.level) * LEVEL_STIFFNESS - s.levelSpeed * LEVEL_DAMPING) * STEP; s.level += s.levelSpeed * STEP;
+    if (s.levelSpeed > .5 && s.bubbles.length < MAX_BUBBLES && rnd() < s.levelSpeed * .05) s.bubbles.push({ x: LEFT + 10 + rnd() * (RIGHT - LEFT - 20), y: FLOOR_Y + 2, r: 1.2 + rnd() * 2, speed: 40 + rnd() * 50, phase: rnd() * Math.PI * 2 });
+  }
+  function stepWaves() {
+    const { h, v, a } = s, ly = levelToY(s.level); let mean = 0, energy = 0;
+    for (let i = 0; i < COLUMNS; i++) {
+      const l = i === 0 ? 0 : i - 1, r = i === COLUMNS - 1 ? i : i + 1;
+      let acc = SPREAD * (h[l] + h[r] - 2 * h[i]) + VISCOSITY * (v[l] + v[r] - 2 * v[i]) - TENSION * h[i] - DAMPING * v[i];
+      if (s.held) {
+        const reach = (COLX[i] - s.px) / ((RIGHT - LEFT) / COLUMNS), w = Math.exp(-(reach * reach) / (GRAB_REACH * GRAB_REACH)), pull = clampN(s.py - (ly + h[i]), -GRAB_MAX, GRAB_MAX);
+        acc += GRAB * pull * w * .05; acc -= STIR * s.pvx * ((i - (COLUMNS - 1) / 2) / COLUMNS) * 60;
+      }
+      a[i] = acc;
+    }
+    for (let i = 0; i < COLUMNS; i++) { v[i] += a[i] * STEP; h[i] = clampN(h[i] + v[i] * STEP, -MAX_WAVE, MAX_WAVE); mean += h[i]; }
+    mean /= COLUMNS;
+    for (let i = 0; i < COLUMNS; i++) { h[i] -= mean; energy += Math.abs(h[i]) + Math.abs(v[i]) * STEP; }
+    return energy / COLUMNS;
+  }
+  function stepBubbles() {
+    const ly = levelToY(s.level);
+    for (let i = s.bubbles.length - 1; i >= 0; i--) {
+      const b = s.bubbles[i]; b.y -= b.speed * STEP; b.phase += STEP * 9;
+      if (b.y <= ly + heightAt(s.h, b.x) + 1) { s.v[clampN(Math.round((b.x - LEFT) / (RIGHT - LEFT) * (COLUMNS - 1)), 0, COLUMNS - 1)] -= 30 * b.r; s.bubbles.splice(i, 1); }
+    }
+  }
+  function tick(now) {
+    s.raf = 0; s.carry += s.last ? Math.min((now - s.last) / 1000, .05) : STEP; s.last = now; let energy = 0;
+    while (s.carry >= STEP) { stepLevel(); energy = stepWaves(); stepBubbles(); s.carry -= STEP; }
+    s.pvx *= .85; draw();
+    if (!s.held && energy < REST_EPSILON && Math.abs(s.target - s.level) < .0005 && Math.abs(s.levelSpeed) < .001 && !s.bubbles.length) { s.level = s.target; s.h.fill(0); s.v.fill(0); s.last = 0; draw(); return; }
+    s.raf = requestAnimationFrame(tick);
+  }
+  function wake() {
+    if (calm) { s.level = s.target; s.levelSpeed = 0; s.h.fill(0); s.v.fill(0); s.bubbles.length = 0; draw(); return; }
+    if (!s.raf) s.raf = requestAnimationFrame(tick);
+  }
+
+  // шкала стакана: от 0 до максимума выбранной единицы, деления через TICK
+  let lastUnit = '';
+  function buildTicks(max, every) {
+    tickG.replaceChildren();
+    for (let k = 1; k * every <= max + 1e-9; k++) {
+      const val = k * every, y = Math.round(levelToY(val / max) + RY * .55);
+      const ln = document.createElementNS(NS, 'line'), tx = document.createElementNS(NS, 'text');
+      ln.setAttribute('class', 'gtick'); ln.setAttribute('stroke-width', 1); ln.setAttribute('x1', RIGHT - 14); ln.setAttribute('x2', RIGHT - 4); ln.setAttribute('y1', y); ln.setAttribute('y2', y);
+      tx.setAttribute('class', 'gtxt'); tx.setAttribute('x', RIGHT + 8); tx.setAttribute('y', y); tx.setAttribute('dominant-baseline', 'middle'); tx.textContent = fmt(val);
+      tickG.append(ln, tx);
+    }
+  }
+  function update() {
+    const U = CATS.water.units[unit]; if (!U) return;
+    const [, min, max] = U;
+    if (unit !== lastUnit) { lastUnit = unit; buildTicks(max, TICK[unit] || max / 4); }
+    root.setAttribute('aria-valuemin', min); root.setAttribute('aria-valuemax', max); root.setAttribute('aria-valuenow', value); root.setAttribute('aria-valuetext', `${fmt(value)} ${unit}`);
+    if (!s.held) { s.target = clampN(value / max, 0, 1); wake(); }
+  }
+  function commit(next) {
+    const [, min, max, step] = CATS.water.units[unit], snapped = clampN(Number((Math.round(next / step) * step).toFixed(10)), min, max);
+    if (snapped === value) return;
+    const q = max / 4;
+    if (Math.floor(snapped / q) !== Math.floor(value / q) && navigator.vibrate) navigator.vibrate(4);
+    setValue(snapped);
+  }
+
+  // перетаскивание: жидкость тянется за пальцем и плещется от его скорости
+  const point = e => { const r = svg.getBoundingClientRect(); return { x: VB[0] + (e.clientX - r.left) / r.width * VB[2], y: VB[1] + (e.clientY - r.top) / r.height * VB[3] }; };
+  function follow(e) {
+    const p = point(e), max = CATS.water.units[unit][2];
+    if (s.lastT && e.timeStamp > s.lastT) s.pvx = s.pvx * .6 + clampN((p.x - s.lastPx) / (e.timeStamp - s.lastT) * 1000, -900, 900) * .4;
+    s.lastPx = p.x; s.lastT = e.timeStamp; s.px = clampN(p.x, LEFT, RIGHT); s.py = clampN(p.y, FULL_Y, EMPTY_Y);
+    const raw = clampN((EMPTY_Y - p.y) / (EMPTY_Y - FULL_Y), 0, 1); s.target = raw; commit(raw * max); wake();
+  }
+  function release(e) {
+    if (!s.held || s.pointerId !== e.pointerId) return;
+    s.held = false; svg.classList.remove('drag'); s.target = clampN(value / CATS.water.units[unit][2], 0, 1); wake();
+  }
+  svg.addEventListener('pointerdown', e => {
+    if ((e.pointerType === 'mouse' && e.button !== 0) || s.held) return;
+    e.preventDefault(); root.focus({ preventScroll: true }); svg.setPointerCapture(e.pointerId);
+    s.held = true; s.pointerId = e.pointerId; s.lastT = 0; s.pvx = 0; svg.classList.add('drag'); follow(e);
+  });
+  svg.addEventListener('pointermove', e => { if (s.held && s.pointerId === e.pointerId) follow(e); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => svg.addEventListener(t, release));
+  root.addEventListener('keydown', e => {
+    const [, min, max, step] = CATS.water.units[unit], big = Math.max(step, max / 10);
+    const moves = { ArrowUp: value + step, ArrowRight: value + step, ArrowDown: value - step, ArrowLeft: value - step, PageUp: value + big, PageDown: value - big, Home: min, End: max };
+    if (!Object.prototype.hasOwnProperty.call(moves, e.key)) return;
+    e.preventDefault(); const before = value; commit(moves[e.key]);
+    if (!calm) { s.v[Math.floor(COLUMNS / 2)] += moves[e.key] > before ? -90 : 90; wake(); }
+  });
+
+  // подключаем к конструктору: для воды стакан заменяет обычный ползунок
+  const baseValue = setValue, baseCat = setCat;
+  setValue = function (v) { baseValue(v); if (cat === 'water' && !host.hidden) update(); };
+  setCat = function (id) {
+    baseCat(id); const water = cat === 'water';
+    host.hidden = !water; $('range').hidden = water; if (water) update();
+  };
+  draw();
+})();
+
+// ---------- волна при нажатии ----------
+if (!calm) {
+  document.addEventListener('pointerdown', e => {
+    const b = e.target.closest && e.target.closest('.chip,.btn,.seg button,.amt button'); if (!b) return;
+    const r = b.getBoundingClientRect(), s = Math.max(r.width, r.height) * 2, p = make('span', { className: 'rip' });
+    p.style.cssText = `width:${s}px;height:${s}px;left:${e.clientX - r.left - s / 2}px;top:${e.clientY - r.top - s / 2}px`; b.append(p); setTimeout(() => p.remove(), 700);
+  }, { passive: true });
+}
+
+// ---------- магнитные кнопки, наклон карточек и искры при клике ----------
+if (!calm) {
+  document.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    const b = e.target.closest && e.target.closest('.btn.pri');
+    all('.btn.pri').forEach(x => { if (x !== b && x.style.translate) x.style.translate = ''; });
+    if (b) { const r = b.getBoundingClientRect(); b.style.translate = ((e.clientX - r.left - r.width / 2) * .18) + 'px ' + ((e.clientY - r.top - r.height / 2) * .28) + 'px'; }
+    const f = e.target.closest && e.target.closest('.feat');
+    if (f) { const r = f.getBoundingClientRect(); f.style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * 10 + 'deg'); f.style.setProperty('--rx', (.5 - (e.clientY - r.top) / r.height) * 8 + 'deg'); }
+  }, { passive: true });
+  document.addEventListener('pointerdown', e => {
+    for (let i = 0; i < 8; i++) {
+      const s = make('i', { className: 'spark' }), a = i / 8 * Math.PI * 2 + Math.random() * .4, d = 22 + Math.random() * 18;
+      s.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;rotate:${a + Math.PI / 2}rad`;
+      document.body.append(s);
+      s.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px)`, opacity: 0 }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' }).onfinish = () => s.remove();
+    }
+  }, { passive: true });
+}
+
+// ---------- подсветка карточек под курсором ----------
+document.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const c = e.target.closest && e.target.closest('.card'); if (!c) return; const r = c.getBoundingClientRect(); c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px'); }, { passive: true });
+
+// ---------- экспорт и импорт данных ----------
+(() => {
+  const dlg = $('dataDlg'), ta = $('dataText'), msg = $('dataMsg'), row = $('dataRow'), file = $('dataFile');
+  let dl = null; (async () => { try { dl = typeof claude !== 'undefined' ? await claude.use('downloads') : null; } catch { dl = null; } })();
+  const btn = (text, fn, pri) => { const b = make('button', { type: 'button', className: 'btn' + (pri ? ' pri' : ''), textContent: text, onclick: fn }); row.append(b); return b; };
+  const say = t => { msg.textContent = t; };
+  const num = (v, a, b) => typeof v === 'number' && isFinite(v) && v >= a && v <= b ? v : undefined;
+  function clean(t) {
+    if (!t || typeof t !== 'object' || typeof t.text !== 'string' || !t.text.trim()) return null;
+    const o = { id: num(t.id, 0, 9e15) ?? Date.now() + Math.random(), text: t.text.trim().slice(0, 160), done: t.done === true };
+    const got = num(t.got, 0, 1); if (got !== undefined) o.got = got;
+    if (typeof t.did === 'string') o.did = t.did.slice(0, 80);
+    if (t.rep === true) o.rep = true;
+    if (typeof t.note === 'string' && t.note) o.note = t.note.slice(0, 1000);
+    if (typeof t.dl === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t.dl)) o.dl = t.dl;
+    if (Array.isArray(t.sub)) { const sb = t.sub.slice(0, 50).filter(x => x && typeof x.t === 'string' && x.t.trim()).map(x => ({ t: x.t.trim().slice(0, 120), d: x.d === true })); if (sb.length) o.sub = sb; }
+    if (Array.isArray(t.rd)) { const r = t.rd.filter(x => Number.isInteger(x) && x >= 0 && x <= 6).slice(0, 7); if (r.length) o.rd = r; }
+    const g = t.goal; if (g && typeof g === 'object') { const x = {}; ['start', 'target', 'cur'].forEach(k => { const v = num(g[k], -1e6, 1e6); if (v !== undefined) x[k] = v; }); if (x.start != null && x.target != null) o.goal = x; }
+    return o;
+  }
+  function pack() { return JSON.stringify({ app: 'shagi', v: 1, exported: new Date().toISOString(), tasks, look, days: read('todo-days', {}), hist, tpl: tpls }, null, 1); }
+  function open(title, note) { $('dataTitle').textContent = title; $('dataNote').textContent = note; row.replaceChildren(); say(''); $('palBox').classList.remove('open'); $('palBtn').setAttribute('aria-expanded', false); dlg.showModal(); }
+  const close = () => dlg.close();
+  $('dExp').onclick = () => {
+    open('Экспорт', 'Сохраните копию задач и оформления. Её можно загрузить на другом устройстве.');
+    ta.value = pack(); ta.readOnly = true;
+    if (dl) btn('Скачать файл', async () => { try { await dl.save({ filename: 'shagi-backup.json', data: new Blob([ta.value], { type: 'application/json' }) }); say('Готово.'); } catch (e) { say(e && e.code === 'declined' ? 'Сохранение отменено.' : 'Не удалось сохранить файл. Скопируйте текст вручную.'); } }, true);
+    btn('Копировать', async () => { try { await navigator.clipboard.writeText(ta.value); say('Скопировано.'); } catch { ta.select(); try { say(document.execCommand('copy') ? 'Скопировано.' : 'Выделите текст и скопируйте вручную.'); } catch { say('Выделите текст и скопируйте вручную.'); } } }, !dl);
+    btn('Закрыть', close);
+  };
+  function doImport(text) {
+    let d; try { d = JSON.parse(text); } catch { return say('Это не похоже на файл «Шагов»: не удаётся прочитать данные.'); }
+    if (!d || !Array.isArray(d.tasks)) return say('В данных нет списка задач.');
+    const list = d.tasks.slice(0, 1000).map(clean).filter(Boolean);
+    write('todo-tasks', list);
+    if (d.days && typeof d.days === 'object' && !Array.isArray(d.days)) { const dd = {}; Object.keys(d.days).slice(0, 4000).forEach(k => { if (/^\d{4}-\d{2}-\d{2}$/.test(k) && d.days[k]) dd[k] = 1; }); write('todo-days', dd); }
+    if (d.hist && typeof d.hist === 'object' && !Array.isArray(d.hist)) { const hh = {}; Object.keys(d.hist).slice(0, 400).forEach(k => { const e = d.hist[k]; if (/^\d{4}-\d{2}-\d{2}$/.test(k) && e && typeof e === 'object') hh[k] = { p: Math.min(100, Math.max(0, +e.p || 0)), d: Math.max(0, +e.d || 0), n: Math.max(0, +e.n || 0), f: Math.max(0, +e.f || 0) }; }); write('todo-hist', hh); }
+    if (d.tpl && typeof d.tpl === 'object' && !Array.isArray(d.tpl)) { const tt = {}; Object.keys(d.tpl).slice(0, 20).forEach(k => { if (Array.isArray(d.tpl[k])) tt[k.slice(0, 40)] = d.tpl[k].filter(x => typeof x === 'string').slice(0, 30).map(x => x.slice(0, 160)); }); write('todo-tpl', tt); }
+    if (d.look && typeof d.look === 'object') write('todo-look', d.look);
+    say('Загружено задач: ' + list.length + '. Обновляю страницу…'); setTimeout(() => location.reload(), 600);
+  }
+  $('dImp').onclick = () => {
+    open('Импорт', 'Загрузите ранее сохранённый файл или вставьте его текст. Текущие задачи будут заменены.');
+    ta.value = ''; ta.readOnly = false; ta.placeholder = 'Вставьте сюда текст резервной копии';
+    btn('Выбрать файл', () => file.click(), true);
+    btn('Загрузить из поля', () => ta.value.trim() ? doImport(ta.value) : say('Поле пустое.'));
+    btn('Закрыть', close);
+  };
+  file.onchange = () => { const f = file.files[0]; file.value = ''; if (!f) return; if (f.size > 2e6) return say('Файл слишком большой.'); const r = new FileReader(); r.onload = () => doImport(String(r.result)); r.onerror = () => say('Не удалось прочитать файл.'); r.readAsText(f); };
+})();
+</script>
+</body>
+</html>
